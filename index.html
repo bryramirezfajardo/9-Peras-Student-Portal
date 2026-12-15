@@ -417,7 +417,7 @@ const LABEL={'Edukasyon sa Pagpapakatao':'Values Education','Technology and Live
 const lab=n=>LABEL[n]||n;
 const finOf=q=>{const f=q.filter(x=>x!=='').map(Number);return f.length===3?Math.round(f.reduce((a,b)=>a+b,0)/3):''};
 const remOf=n=>n===''?'':n>=75?'Passed':'Failed';
-const ATILES=[['P','Present'],['A','Absent'],['L','Late (klase)'],['E','Excuse'],['H','Half-day']];
+const ATILES=[['P','Present'],['A','Absent'],['L','Late'],['E','Excuse'],['H','Half-day']];
 const attDays=lrn=>(S.attendance&&S.attendance[lrn])||[];
 function attCounts(lrn){const c={P:0,A:0,L:0,E:0,H:0};attDays(lrn).forEach(x=>{if(x.s==='PRESENT')c.P++;else if(x.s==='ABSENT')c.A++;else if(x.s==='HALF-DAY')c.H++;else if(x.s==='EXCUSE')c.E++;c.L+=x.late||0});return c}
 function attList(lrn){return attDays(lrn).slice().sort((a,b)=>b.d.localeCompare(a.d))}
@@ -430,7 +430,7 @@ function descriptor(n){return n===''?'':n>=90?'Advancing':n>=80?'Benchmarking':n
  const ks=keys.length?keys:[((S.meta&&S.meta.attStart)||todayISO()).slice(0,7)];
  return ks.map(k=>{let days=0,pres=0,abs=0;A.filter(x=>x.d.slice(0,7)===k).forEach(x=>{days++;if(x.s==='ABSENT'||x.s==='EXCUSE')abs++;else if(x.s==='HALF-DAY'){pres+=.5;abs+=.5}else pres++});
   return{m:new Date(k+'-01T00:00:00').toLocaleDateString('en-PH',{month:'short',year:'2-digit'}),days,pres,abs}})}
-function resize(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const z=200,c=document.createElement('canvas');c.width=c.height=z;const x=c.getContext('2d');const m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);cb(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(file)}
+function resize(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const z=200,c=document.createElement('canvas');c.width=c.height=z;const x=c.getContext('2d');const m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)*0.15,m,m,0,0,z,z);cb(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(file)}
 
 /* ======= Auth screens ======= */
 function authView(){
@@ -505,7 +505,7 @@ function reportCard(lrn){
 function attendanceBlock(lrn){
   const c=attCounts(lrn),l=attList(lrn);
   return `<div class="grid tiles">${ATILES.map(([k,t])=>`<div class="tile ${k}"><span class="small muted">${t}</span><b>${c[k]}</b></div>`).join('')}</div>
-  <div class="card"><h3>Talaan ayon sa petsa</h3><p class="muted small">Galing sa Daily Attendance Tracker ng adviser. Ang "Late" ay bilang ng mga klaseng pinasukan nang huli.</p><div class="tablewrap" style="max-height:340px;overflow-y:auto"><table><thead><tr><th>Petsa</th><th>Resulta</th><th>Late</th></tr></thead><tbody>
+  <div class="card"><h3>Talaan ayon sa petsa</h3><div class="tablewrap" style="max-height:340px;overflow-y:auto"><table><thead><tr><th>Petsa</th><th>Resulta</th><th>Late</th></tr></thead><tbody>
   ${l.map(x=>`<tr><td>${fmtS(x.d)}</td><td><span class="pill ${x.s==='PRESENT'?'good':x.s==='ABSENT'?'bad':x.s==='EXCUSE'?'info':'warn'}">${esc(x.s)}</span></td><td>${x.late?x.late+' klase':''}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">Wala pang naitalang attendance.</td></tr>'}</tbody></table></div></div>`;
 }
 function safespaceBlock(lrn,staff){
@@ -528,8 +528,8 @@ function rulesBlock(){
   ${OFFENSES.map(o=>`<tr><td>${o.name}</td><td><span class="pill ${o.level==='Major'?'bad':'warn'}">${o.level}</span></td>${o.sanc.map(s=>`<td>${s}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
 }
 function profileCard(s,editable){
-  return `<div class="card" style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center">${avatar(s,'big')}<div style="min-width:0"><h3>${esc(s.name)}</h3><p class="muted small" style="margin:.2rem 0">LRN ${esc(s.lrn)} · ${fmt(s.bday)} (${ageToday(s)} taong gulang)</p>
-  <p class="small" style="margin:.2rem 0">Contact: ${esc(s.contact)||'—'} · Magulang: ${esc(s.parent)||'—'}</p><p class="small" style="margin:.2rem 0">Address: ${esc(s.address)||'—'}</p>${s.registered?'':'<span class="pill warn">Hindi pa nakaka-register</span>'}</div></div>`;
+  return `<div class="card" style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center">${avatar(s,'big')}<div style="min-width:0"><h3>${esc(s.name)}</h3><p class="muted small" style="margin:.2rem 0">LRN ${esc(s.lrn)} · Birthday: ${fmt(s.bday)} · Age: ${ageToday(s)}</p>
+  <p class="small" style="margin:.2rem 0">Contact number: ${esc(s.contact)||'—'}<br>Contact number ng magulang: ${esc(s.parent)||'—'}</p><p class="small" style="margin:.2rem 0">Address: ${esc(s.address)||'—'}</p>${s.registered?'':'<span class="pill warn">Hindi pa nakaka-register</span>'}</div></div>`;
 }
 
 /* ======= Student views ======= */
@@ -542,7 +542,7 @@ function studentView(){
     b=`<section><h2>Kumusta, ${esc(s.name.split(',')[1]?.trim().split(' ')[0]||s.name)}!</h2>
     ${bornToday(s)?`<div class="banner" role="status"><span style="font-size:2rem" aria-hidden="true">🎂</span><div>Maligayang kaarawan, ${esc(s.name.split(',')[1]?.trim()||s.name)}! ${ageToday(s)} taon ka na ngayon. Binabati ka ng buong Grade 9 Peras at ng iyong adviser.</div></div>`:''}
     <div class="grid tiles">${ATILES.map(([k,t])=>`<div class="tile ${k}"><span class="small muted">${t}</span><b>${c[k]}</b></div>`).join('')}</div>
-    <div class="grid g2"><div class="card"><h3>General average</h3><p style="font:700 2.2rem var(--font-display);margin:.3rem 0">${genAve(s.lrn)||'—'}</p><p class="muted small">${genAve(s.lrn)?descriptor(genAve(s.lrn)):'Lalabas kapag kumpleto na ang apat na quarter.'}</p><button class="btn ghost sm" data-act="tab" data-v="report">Buksan ang report card</button></div>
+    <div class="grid g2"><div class="card"><h3>General average</h3><p style="font:700 2.2rem var(--font-display);margin:.3rem 0">${genAve(s.lrn)||'—'}</p><p class="muted small">${genAve(s.lrn)?descriptor(genAve(s.lrn)):'Lalabas kapag kumpleto na ang tatlong term.'}</p><button class="btn ghost sm" data-act="tab" data-v="report">Buksan ang report card</button></div>
     <div class="card"><h3>Mga abiso</h3><p>SafeSpace: ${br.length?`<b>${br.length}</b> report na may kaugnayan sa iyo`:'walang report'}</p><p>Disciplinary: ${cs.length?`<b>${cs.length}</b> case`:'walang case'}</p></div></div></section>`;
   }
   if(ui.tab==='att')b=`<section><h2>Daily attendance</h2>${attendanceBlock(s.lrn)}</section>`;
@@ -550,8 +550,8 @@ function studentView(){
   if(ui.tab==='safe')b=`<section><h2>SafeSpace</h2>${safespaceBlock(s.lrn,false)}</section>`;
   if(ui.tab==='disc')b=`<section><h2>Disciplinary records</h2>${casesBlock(s.lrn,false)}</section>`;
   if(ui.tab==='rules')b=`<section><h2>Patakaran</h2>${rulesBlock()}</section>`;
-  if(ui.tab==='profile')b=`<section><h2>Profile ko</h2>${profileCard(s)}<form class="card" id="profForm"><h3 style="margin-bottom:.7rem">Palitan ang detalye</h3>
-    <div class="row"><div class="field"><label for="p_contact">Contact number</label><input id="p_contact" value="${esc(s.contact)}"></div><div class="field"><label for="p_parent">Contact ng magulang</label><input id="p_parent" value="${esc(s.parent)}"></div></div>
+  if(ui.tab==='profile')b=`<section><h2>Student's Profile</h2>${profileCard(s)}<form class="card" id="profForm"><h3 style="margin-bottom:.7rem">Palitan ang detalye</h3>
+    <div class="row"><div class="field"><label for="p_contact">Contact number</label><input id="p_contact" value="${esc(s.contact)}"></div><div class="field"><label for="p_parent">Contact number ng magulang</label><input id="p_parent" value="${esc(s.parent)}"></div></div>
     <div class="field"><label for="p_addr">Address</label><textarea id="p_addr" rows="2">${esc(s.address)}</textarea></div>
     <div class="field"><label for="p_photo">Bagong larawan</label><input id="p_photo" type="file" accept="image/*"></div>
     <p class="muted small">Ang LRN, pangalan at kaarawan ay ang adviser lang ang makakapagbago. <a href="#" data-act="privacy">Privacy Notice</a></p>
