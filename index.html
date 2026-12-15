@@ -400,12 +400,12 @@ function resize(file,cb){const r=new FileReader();r.onload=()=>{const im=new Ima
 
 /* ======= Auth screens ======= */
 function authView(){
-  const reg=ui.auth==='register';
+  const reg=ui.auth==='register',fg=ui.auth==='forgot';
   return `<div class="lg"><div class="lg-brand"><i>P</i>Grade 9 Peras</div>
    <div><h1>Welcome</h1><div class="lg-sub">to the Grade 9 Peras Student Portal</div>
    <p class="lg-text">View your grades, attendance, and school notices in one place. Protected by the Data Privacy Act of 2012 (RA 10173). <a href="#" data-act="privacy" style="color:inherit">Read the Privacy Notice</a></p></div>
    <div class="lg-card"><div class="lg-ava"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></div>
-   <div class="tabs" role="group" aria-label="Choose"><button data-act="auth" data-v="login" aria-pressed="${!reg}">Log in</button><button data-act="auth" data-v="register" aria-pressed="${reg}">Register</button></div>
+   <div class="tabs" role="group" aria-label="Choose"><button data-act="auth" data-v="login" aria-pressed="${!reg&&!fg}">Log in</button><button data-act="auth" data-v="register" aria-pressed="${reg}">Register</button></div>
    ${reg?`<form id="regForm"><p class="small muted">Your LRN and birthdate are used to verify you. The adviser must approve your account before you can log in.</p>
     <div class="row"><div class="field"><label for="r_lrn">LRN</label><input id="r_lrn" inputmode="numeric" required></div><div class="field"><label for="r_bday">Birthdate</label><input id="r_bday" type="date" required></div></div>
     <div class="field"><label for="r_name">Full name (Last name, First name, M.I.)</label><input id="r_name" required placeholder="Dela Cruz, Juan A."></div>
@@ -414,9 +414,15 @@ function authView(){
     <div class="row"><div class="field"><label for="r_photo">Profile picture</label><input id="r_photo" type="file" accept="image/*"></div><div class="field"><label for="r_pw">Create a password (at least 8 characters)</label><input id="r_pw" type="password" minlength="8" required autocomplete="new-password"></div></div>
     <label class="small" style="display:flex;gap:.5rem;margin-bottom:.8rem"><input type="checkbox" id="r_consent" required style="margin-top:.25rem"><span>I have read the <a href="#" data-act="privacy">Privacy Notice</a> and I (and my parent or guardian) consent to the processing of my data for the purposes of this section.</span></label>
     <div class="err" role="alert">${esc(ui.err)}</div><button class="btn">Create account</button></form>`
+   :fg?`<form id="forgotForm"><p class="small muted">Enter your LRN and birthdate, then choose a new password. Your adviser must approve the request before the new password works.</p>
+    <div class="row"><div class="field"><label for="f_lrn">LRN</label><input id="f_lrn" inputmode="numeric" required></div><div class="field"><label for="f_bday">Birthdate</label><input id="f_bday" type="date" required></div></div>
+    <div class="field"><label for="f_pw">New password (at least 8 characters)</label><input id="f_pw" type="password" minlength="8" required autocomplete="new-password"></div>
+    <div class="err" role="alert">${esc(ui.err)}</div><button class="btn">Request password reset</button>
+    <p class="small" style="text-align:center;margin-top:.8rem"><a href="#" data-act="auth" data-v="login">Back to log in</a></p></form>`
    :`<form id="loginForm"><div class="field"><label for="l_user">LRN or username</label><input id="l_user" required autocomplete="username" placeholder="Learner Reference Number"></div>
     <div class="field"><label for="l_pw">Password</label><input id="l_pw" type="password" required autocomplete="current-password" placeholder="Password"></div>
     <div class="err" role="alert">${esc(ui.err)}</div><div class="err" role="status" style="color:#b8f0c4">${esc(ui.msg)}</div><button class="btn">Log in</button>
+    <p class="small" style="text-align:center;margin-top:.8rem"><a href="#" data-act="auth" data-v="forgot">Forgot your password?</a></p>
     ${DEMO?`<p class="small muted" style="margin-top:1rem"><span class="demo">DEMO</span> Adviser: <b>adviser</b> / <b>peras2026</b>. Student: <b>100000000001</b> / <b>demo12345</b>.</p>`:''}</form>`}
    </div><div class="lg-orb" aria-hidden="true"></div>
    <div class="lg-wave" aria-hidden="true"><svg viewBox="0 0 1440 320" preserveAspectRatio="none" style="width:100%;height:100%"><defs><linearGradient id="lgw" x1="0" x2="1"><stop offset="0" stop-color="#d9a521"/><stop offset=".5" stop-color="#4a9a4f"/><stop offset="1" stop-color="#2f6b3a"/></linearGradient></defs><path d="M0,200 C240,110 420,270 700,200 C980,130 1160,50 1440,150 L1440,320 L0,320 Z" fill="url(#lgw)" opacity=".6"/><path d="M0,250 C300,190 520,300 800,240 C1060,185 1240,150 1440,220 L1440,320 L0,320 Z" fill="#cde9c6" opacity=".25"/></svg></div></div>`;
@@ -536,9 +542,10 @@ function adviserView(){
     <div class="grid g2"><div class="card"><h3>Attendance</h3><p class="muted small">${days} araw ang naitala sa Daily Attendance Tracker.</p><button class="btn ghost sm" data-act="tab" data-v="att">Tingnan ang buod</button></div>
     <div class="card"><h3>Dapat bantayan</h3>${flagged.map(x=>`<p style="margin:.3rem 0">${esc(x.s.name)}: naireport nang <b>${x.n}</b> beses sa SafeSpace</p>`).join('')||'<p class="muted">Walang paulit-ulit na report.</p>'}</div></div></section>`;
   }
-  if(ui.tab==='reg'){
-    b=`<section><h2>Registrations</h2><div class="card"><p class="small muted">Bago mag-approve, tiyaking ang estudyante mismo ang nag-request. Pula ang babala kapag hindi mukhang tugma sa masterlist ang pangalang tinype.</p>
-    ${(S.pending||[]).map(p=>`<div class="card" style="margin:.7rem 0"><b>${esc(p.name)}</b> <span class="muted small">LRN ${esc(p.lrn)}</span><br><span class="small" ${p.nameMatch?'':'style="color:var(--bad);font-weight:700"'}>Pangalang tinype: ${esc(p.submittedName)||'—'}${p.nameMatch?'':' ⚠ Hindi mukhang tugma sa masterlist. Kumpirmahin muna.'}</span><div style="display:flex;gap:.5rem;margin-top:.6rem"><button class="btn sm" data-act="approve" data-id="${p.lrn}">Approve</button><button class="btn danger sm" data-act="reject" data-id="${p.lrn}">Reject</button></div></div>`).join('')||'<p class="muted">Walang naghihintay na registration.</p>'}</div></section>`;
+    if(ui.tab==='reg'){
+    b=`<section><h2>Registrations</h2><div class="card"><p class="small muted">Before approving, make sure the student made the request. A red warning appears when the typed name does not look like the masterlist name.</p>
+    ${(S.pending||[]).map(p=>`<div class="card" style="margin:.7rem 0"><b>${esc(p.name)}</b> <span class="muted small">LRN ${esc(p.lrn)}</span><br><span class="small" ${p.nameMatch?'':'style="color:var(--bad);font-weight:700"'}>Name typed: ${esc(p.submittedName)||'—'}${p.nameMatch?'':' ⚠ Does not look like the masterlist name. Please confirm first.'}</span><div style="display:flex;gap:.5rem;margin-top:.6rem"><button class="btn sm" data-act="approve" data-id="${p.lrn}">Approve</button><button class="btn danger sm" data-act="reject" data-id="${p.lrn}">Reject</button></div></div>`).join('')||'<p class="muted">No registrations waiting for approval.</p>'}</div>
+    <div class="card"><h3>Password reset requests</h3><p class="small muted">Confirm with the student before approving.</p>${(S.resets||[]).map(p=>`<div class="card" style="margin:.7rem 0"><b>${esc(p.name)}</b> <span class="muted small">LRN ${esc(p.lrn)}</span><div style="display:flex;gap:.5rem;margin-top:.6rem"><button class="btn sm" data-act="approveReset" data-id="${p.lrn}">Approve</button><button class="btn danger sm" data-act="rejectReset" data-id="${p.lrn}">Reject</button></div></div>`).join('')||'<p class="muted">No password reset requests.</p>'}</div></section>`;
   }
   if(ui.tab==='roster'){
     b=`<section><h2>Mga estudyante</h2><p class="muted small">Idinadagdag ang estudyante sa Students sheet ng SafeSpace (Grade 9, PERAS, Active = TRUE). Lilitaw sila rito pagkatapos.</p>
@@ -594,7 +601,7 @@ document.addEventListener('click',e=>{
   if(a==='logout'){setSession(null);S=null;ui.tab='home';ui.err='';ui.msg='';render();return}
   if(a==='print'){try{window.print()}catch(x){}return}
   if(a==='viewStu'){ui.viewLrn=t.dataset.id;return go('view')}
-  if(a==='resetReg'||a==='approve'||a==='reject'){act(a,{lrn:t.dataset.id});return}
+  if(['resetReg','approve','reject','approveReset','rejectReset'].includes(a)){act(a,{lrn:t.dataset.id});return}
   if(a==='delcase'){act('delCase',{id:t.dataset.id});return}
   if(a==='saveGrades'){const g=ui.gradeLrn||S.students[0].lrn;act('setGrades',{lrn:g,grades:S.grades[g]||{}});return}
   if(a==='demoReset'){try{localStorage.removeItem(LKEY)}catch(x){}setSession(null);S=null;render();return}
@@ -615,6 +622,7 @@ document.addEventListener('submit',async e=>{
     const photo=await photoOf($('r_photo').files[0]);
     act('register',{lrn:v('r_lrn'),name:v('r_name'),bday:$('r_bday').value,contact:v('r_contact'),parent:v('r_parent'),address:v('r_addr'),pw:$('r_pw').value,consent:$('r_consent').checked,photo},()=>{ui.auth='login'});
   }
+    if(id==='forgotForm')act('forgot',{lrn:v('f_lrn'),bday:$('f_bday').value,pw:$('f_pw').value},()=>{ui.auth='login'});
   if(id==='profForm'){const photo=await photoOf($('p_photo').files[0]);act('updateProfile',{contact:v('p_contact'),parent:v('p_parent'),address:v('p_addr'),photo})}
   if(id==='addCase')act('addCase',{lrn:$('c_lrn').value,offense:$('c_off').value,date:$('c_date').value,action:v('c_act'),status:$('c_stat').value,notes:v('c_notes')});
 });
