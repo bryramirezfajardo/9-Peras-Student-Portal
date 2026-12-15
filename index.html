@@ -132,7 +132,7 @@ th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mut
 <script>
 /* ===== CORE: iisang lohika para sa Apps Script (server) at sa demo mode ng browser ===== */
 var SUBJECTS=['Filipino','English','Mathematics','Science','Araling Panlipunan','Edukasyon sa Pagpapakatao','Technology and Livelihood Education'];
-var MAPEH=['Music','Arts','Physical Education','Health'];
+var MAPEH=['Music and Arts','Physical Education and Health'];
 /* DRAFT na listahan. Papalitan ng opisyal na Disciplinary Code ng paaralan. */
 var OFFENSES=[
  {id:'uniform',name:'Hindi tamang uniporme',level:'Minor',sanc:['Verbal warning','Written warning + pag-abiso sa magulang','Conference sa magulang']},
@@ -183,7 +183,7 @@ function seedDb(H){
   days.reverse();
   db.roster.forEach(function(st,k){
     db.attendance[st.lrn]=days.map(function(day,i){var r=(i*7+k*13+k*k)%23;return{d:day,s:r===0?'ABSENT':r===1?'HALF-DAY':r===2?'EXCUSE':'PRESENT',late:r===3?1:0}});
-    db.grades[st.lrn]={};SUBJECTS.concat(MAPEH).forEach(function(sub,j){db.grades[st.lrn][sub]=[78+((k*3+j*5)%18),79+((k*5+j*3)%17),'','']});
+    db.grades[st.lrn]={};SUBJECTS.concat(MAPEH).forEach(function(sub,j){db.grades[st.lrn][sub]=[78+((k*3+j*5)%18),79+((k*5+j*3)%17),'']});
   });
   db.safespace['100000000003']=[{id:'SS-DEMO-1',date:addDays(t,-12),types:'Verbal Bullying',status:'Sinusuri'},{id:'SS-DEMO-2',date:addDays(t,-4),types:'Verbal Bullying',status:'Bago'}];
   db.cases=[{id:'D1',date:addDays(t,-9),lrn:'100000000005',offense:'uniform',action:'Verbal warning',status:'Closed',notes:'Halimbawang datos.'}];
@@ -199,7 +199,7 @@ function core(db,action,d,who,H){
   function fail(m,code){return {res:{ok:false,error:m,code:code||''},dirty:[],who:null}}
   function pub(r){
     var p=db.profiles[r.lrn]||{},a=db.accounts[r.lrn];
-    return {lrn:r.lrn,name:r.name,bday:r.bday,status:a?a.status:'',registered:!!(a&&a.status==='Approved'),contact:p.contact||'',parent:p.parent||'',address:p.address||'',photo:p.photo||''};
+    return {lrn:r.lrn,name:r.name,bday:r.bday,status:a?a.status:'',registered:!!(a&&a.status==='Approved'),contact:p.contact||'',parent:p.parent||'',address:p.address||'',photo:p.photo||'',sex:r.sex||''};
   }
   function view(w){
     var v={adviser:{name:'Adviser ng Peras'},meta:db.meta||{}};
@@ -275,7 +275,7 @@ function core(db,action,d,who,H){
     var gs=findRoster(db,clean(d.lrn,20));if(!gs)return fail('Hindi nahanap ang estudyante.');
     var out={};
     SUBJECTS.concat(MAPEH).forEach(function(sub){
-      var a2=(d.grades&&d.grades[sub])||[];out[sub]=[0,1,2,3].map(function(i){var v=a2[i];if(v===''||v==null)return '';v=Math.round(Number(v));return (v>=60&&v<=100)?v:''});
+      var a2=(d.grades&&d.grades[sub])||[];out[sub]=[0,1,2].map(function(i){var v=a2[i];if(v===''||v==null)return '';v=Math.round(Number(v));return (v>=0&&v<=100)?v:''});
     });
     db.grades[gs.lrn]=out;mark('grades');return done(who,{msg:'Na-save ang grado.'});
   }
@@ -340,20 +340,21 @@ const stu=lrn=>S.students.find(s=>s.lrn===lrn);
 const initials=n=>n.split(/[ ,]+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
 const avatar=(s,cls='')=>s.photo?`<img class="avatar ${cls}" src="${s.photo}" alt="Larawan ni ${esc(s.name)}">`:`<span class="avatar ${cls}" aria-hidden="true">${esc(initials(s.name))}</span>`;
 const bornToday=s=>s.bday&&s.bday.slice(5)===todayISO().slice(5);
-const ageToday=s=>+todayISO().slice(0,4)-+s.bday.slice(0,4);
+const ageToday=s=>{const t=new Date(),b=new Date(s.bday+'T00:00:00');let a=t.getFullYear()-b.getFullYear();if(t.getMonth()<b.getMonth()||(t.getMonth()===b.getMonth()&&t.getDate()<b.getDate()))a--;return a};
+const LABEL={'Edukasyon sa Pagpapakatao':'Values Education','Technology and Livelihood Education':'TLE','Araling Panlipunan':'Araling Panlipunan (AP)'};
+const lab=n=>LABEL[n]||n;
+const finOf=q=>{const f=q.filter(x=>x!=='').map(Number);return f.length===3?Math.round(f.reduce((a,b)=>a+b,0)/3):''};
+const remOf=n=>n===''?'':n>=75?'Passed':'Failed';
 const ATILES=[['P','Present'],['A','Absent'],['L','Late (klase)'],['E','Excuse'],['H','Half-day']];
 const attDays=lrn=>(S.attendance&&S.attendance[lrn])||[];
 function attCounts(lrn){const c={P:0,A:0,L:0,E:0,H:0};attDays(lrn).forEach(x=>{if(x.s==='PRESENT')c.P++;else if(x.s==='ABSENT')c.A++;else if(x.s==='HALF-DAY')c.H++;else if(x.s==='EXCUSE')c.E++;c.L+=x.late||0});return c}
 function attList(lrn){return attDays(lrn).slice().sort((a,b)=>b.d.localeCompare(a.d))}
 const bReports=lrn=>(S.safespace&&S.safespace[lrn])||[];
 const stPill=s=>`<span class="pill ${/Sarado|Closed/.test(s)?'good':/Sinusuri|May Aksyon/.test(s)?'warn':'info'}">${esc(s)}</span>`;
-function mapehQ(g,i){const v=MAPEH.map(m=>g[m]&&g[m][i]).filter(x=>x!==''&&x!=null);return v.length===4?Math.round(v.reduce((a,b)=>a+ +b,0)/4):''}
-function rows(lrn){const g=S.grades[lrn]||{};const out=SUBJECTS.map(n=>({n,q:(g[n]||['','','','']).slice()}));
-  out.push({n:'MAPEH',q:[0,1,2,3].map(i=>mapehQ(g,i))});
-  return out.map(r=>{const f=r.q.filter(x=>x!=='').map(Number);const fin=f.length===4?Math.round(f.reduce((a,b)=>a+b,0)/4):'';return{...r,fin,rem:fin===''?'':fin>=75?'Passed':'Failed'}})}
+function mapehQ(g,i){const v=MAPEH.map(m=>g[m]&&g[m][i]).filter(x=>x!==''&&x!=null);return v.length===2?Math.round(v.reduce((a,b)=>a+ +b,0)/2):''}
+function rows(lrn){const g=S.grades[lrn]||{};const out=SUBJECTS.map(n=>({n,q:(g[n]||['','','']).slice()}));out.push({n:'MAPEH',q:[0,1,2].map(i=>mapehQ(g,i))});return out.map(r=>{const fin=finOf(r.q);return{...r,fin,rem:remOf(fin)}})}
 function genAve(lrn){const f=rows(lrn).map(r=>r.fin).filter(x=>x!=='');return f.length===8?Math.round(f.reduce((a,b)=>a+b,0)/8):''}
-function descriptor(n){return n===''?'':n>=90?'Outstanding':n>=85?'Very Satisfactory':n>=80?'Satisfactory':n>=75?'Fairly Satisfactory':'Did Not Meet Expectations'}
-function monthAtt(lrn){const A=attDays(lrn),keys=[...new Set(A.map(x=>x.d.slice(0,7)))].sort();
+function descriptor(n){return n===''?'':n>=90?'Advancing':n>=80?'Benchmarking':n>=75?'Connecting':n>=65?'Developing':'Emerging'}function monthAtt(lrn){const A=attDays(lrn),keys=[...new Set(A.map(x=>x.d.slice(0,7)))].sort();
  const ks=keys.length?keys:[((S.meta&&S.meta.attStart)||todayISO()).slice(0,7)];
  return ks.map(k=>{let days=0,pres=0,abs=0;A.filter(x=>x.d.slice(0,7)===k).forEach(x=>{days++;if(x.s==='ABSENT'||x.s==='EXCUSE')abs++;else if(x.s==='HALF-DAY'){pres+=.5;abs+=.5}else pres++});
   return{m:new Date(k+'-01T00:00:00').toLocaleDateString('en-PH',{month:'short',year:'2-digit'}),days,pres,abs}})}
@@ -405,23 +406,22 @@ function shell(items,body){
    <main class="main" id="main">${body}</main></div>`;
 }
 function reportCard(lrn){
-  const s=stu(lrn),r=rows(lrn),ga=genAve(lrn),ma=monthAtt(lrn);
+  const s=stu(lrn),r=rows(lrn),ga=genAve(lrn);
   const cell=v=>`<td class="c">${v===''?'':v}</td>`;
-  return `<div class="sf9" id="sf9"><div class="hd"><small>Republic of the Philippines</small><small><b>Department of Education</b></small>
-   <h2>REPORT ON LEARNING PROGRESS AND ACHIEVEMENT</h2><small>School Year ${new Date().getFullYear()-(new Date().getMonth()<5?1:0)}–${new Date().getFullYear()+(new Date().getMonth()<5?0:1)}</small></div>
-   <div class="info"><div>Name<span>${esc(s.name)}</span></div><div>LRN<span>${esc(s.lrn)}</span></div><div>Grade &amp; Section<span>Grade 9 – Peras</span></div><div>Birthdate<span>${fmt(s.bday)}</span></div></div>
-   <h3 style="font-size:1rem;margin:.6rem 0 .3rem">REPORT ON LEARNING PROGRESS AND ACHIEVEMENT</h3>
-   <div class="tablewrap"><table><thead><tr><th rowspan="2" style="text-align:left">Learning Areas</th><th colspan="4">Quarter</th><th rowspan="2">Final Grade</th><th rowspan="2">Remarks</th></tr><tr><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody>
-   ${r.map(x=>`<tr><td>${x.n}</td>${x.q.map(cell).join('')}<td class="c"><b>${x.fin}</b></td><td class="c">${x.rem}</td></tr>${x.n==='MAPEH'?MAPEH.map(m=>{const g=(S.grades[lrn]||{})[m]||['','','',''];return `<tr class="sub"><td>${m}</td>${g.map(cell).join('')}<td></td><td></td></tr>`}).join(''):''}`).join('')}
-   <tr><td colspan="5" style="text-align:right"><b>General Average</b></td><td class="c"><b>${ga}</b></td><td class="c">${ga===''?'':descriptor(ga)}</td></tr></tbody></table></div>
-   <p style="font-size:.8rem;margin:.4rem 0 1rem"><b>Grading scale:</b> Outstanding 90–100 · Very Satisfactory 85–89 · Satisfactory 80–84 · Fairly Satisfactory 75–79 · Did Not Meet Expectations below 75. Passed: 75 pataas.</p>
-   <h3 style="font-size:1rem;margin:.6rem 0 .3rem">REPORT ON ATTENDANCE</h3>
-   <div class="tablewrap"><table><thead><tr><th></th>${ma.map(m=>`<th>${m.m}</th>`).join('')}<th>Total</th></tr></thead><tbody>
-   <tr><td>No. of school days</td>${ma.map(m=>cell(m.days||'')).join('')}${cell(ma.reduce((a,m)=>a+m.days,0))}</tr>
-   <tr><td>No. of days present</td>${ma.map(m=>cell(m.days?m.pres:'')).join('')}${cell(ma.reduce((a,m)=>a+m.pres,0))}</tr>
-   <tr><td>No. of days absent</td>${ma.map(m=>cell(m.days?m.abs:'')).join('')}${cell(ma.reduce((a,m)=>a+m.abs,0))}</tr></tbody></table></div>
-   <div class="sig"><div>Class Adviser</div><div>Principal</div></div></div>
-   <p class="muted small noprint">Awtomatikong kinukuha ang attendance sa Daily Attendance Tracker. Ang kalahating araw (half-day) ay binibilang na 0.5 present at 0.5 absent, at ang excused ay binibilang na absent sa form na ito.</p>`;
+  const y=new Date().getFullYear(),a=new Date().getMonth()<5?y-1:y;
+  return `<div class="sf9" id="sf9"><div class="hd"><small>Republic of the Philippines</small><small><b>Department of Education</b></small><small>REGION III-CENTRAL LUZON</small><small>SCHOOLS DIVISION OFFICE OF GAPAN CITY</small><small><b>JUAN R. LIWAG MEMORIAL HIGH SCHOOL</b></small><small>BAYANIHAN, GAPAN CITY</small>
+   <h2 style="margin-top:1rem">LEARNER'S PERFORMANCE REPORT</h2><small>School Year: <u><b>${a} – ${a+1}</b></u></small></div>
+   <div class="info"><div>Name:<span>${esc(s.name)}</span></div><div>Sex:<span>${esc(s.sex||'')}</span></div><div>LRN:<span>${esc(s.lrn)}</span></div><div>Age:<span>${ageToday(s)}</span></div><div>Grade:<span>9</span></div><div>Section:<span>Peras</span></div></div>
+   <p style="margin:.8rem 0 .3rem">Dear Parents,</p>
+   <p style="text-indent:2rem;margin:.2rem 0">This Performance Report shows the ability and progress your child has made in the different learning areas as well as his/her core values.</p>
+   <p style="text-indent:2rem;margin:.2rem 0 .8rem">The school welcomes you should you desire to know more about your child's progress.</p>
+   <h3 style="font-size:1rem;text-align:center;margin:.6rem 0 .3rem">LEARNING PROGRESS AND ACHIEVEMENT</h3>
+   <div class="tablewrap"><table><thead><tr><th rowspan="2" style="text-align:left">Learning Areas</th><th colspan="3">TERM</th><th rowspan="2">Final Grade</th><th rowspan="2">Remarks</th></tr><tr><th>1</th><th>2</th><th>3</th></tr></thead><tbody>
+   ${r.map(x=>`<tr><td><b>${lab(x.n)}</b></td>${x.q.map(cell).join('')}<td class="c"><b>${x.fin}</b></td><td class="c">${x.rem}</td></tr>${x.n==='MAPEH'?MAPEH.map(m=>{const g=(S.grades[lrn]||{})[m]||['','',''],f=finOf(g);return `<tr class="sub"><td><i><b>${m}</b></i></td>${g.map(cell).join('')}${cell(f)}<td class="c">${remOf(f)}</td></tr>`}).join(''):''}`).join('')}
+   <tr><td colspan="4" style="text-align:right"><b>General Average</b></td><td class="c"><b>${ga}</b></td><td class="c">${remOf(ga)}</td></tr></tbody></table></div>
+   <h3 style="font-size:1rem;text-align:center;margin:1rem 0 .3rem">PERFORMANCE DESCRIPTORS</h3>
+   <div class="tablewrap"><table style="max-width:520px;margin:0 auto"><thead><tr><th>Grading Scale</th><th>Description</th><th>Remarks</th></tr></thead><tbody>
+   <tr><td class="c">90-100</td><td class="c">Advancing</td><td class="c">Passed</td></tr><tr><td class="c">80-89</td><td class="c">Benchmarking</td><td class="c">Passed</td></tr><tr><td class="c">75-79</td><td class="c">Connecting</td><td class="c">Passed</td></tr><tr><td class="c">65-74</td><td class="c">Developing</td><td class="c">Failed</td></tr><tr><td class="c">0-64</td><td class="c">Emerging</td><td class="c">Failed</td></tr></tbody></table></div></div>`;
 }
 function attendanceBlock(lrn){
   const c=attCounts(lrn),l=attList(lrn);
@@ -528,7 +528,7 @@ function adviserView(){
   if(ui.tab==='grades'){
     const g=ui.gradeLrn||S.students[0].lrn;const G=S.grades[g]||{};
     b=`<section><h2>Grado (Learner's performance report)</h2><div class="card"><div class="field" style="max-width:380px"><label for="g_lrn">Estudyante</label>${sel('g_lrn',g)}</div><p class="muted small">Ilagay ang grado kada quarter (60–100), tapos pindutin ang I-save. Awtomatiko ang final grade, general average at MAPEH. I-save muna bago lumipat ng estudyante.</p>
-    <div class="tablewrap"><table><thead><tr><th>Learning area</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th></tr></thead><tbody>${[...SUBJECTS,...MAPEH].map(sub=>`<tr><td>${sub}</td>${[0,1,2,3].map(i=>`<td><input type="number" min="60" max="100" style="width:4.5rem;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:.3rem" data-act="grade" data-sub="${sub}" data-q="${i}" value="${(G[sub]||[])[i]??''}" aria-label="${sub} quarter ${i+1}"></td>`).join('')}</tr>`).join('')}</tbody></table></div><div style="display:flex;gap:.7rem;align-items:center;margin-top:.8rem;flex-wrap:wrap"><button class="btn" data-act="saveGrades" type="button">I-save ang grado</button><span class="small muted" id="gmsg"></span></div></div>${reportCard(g)}</section>`;
+    <div class="tablewrap"><table><thead><tr><th>Learning area</th><th>Term 1</th><th>Term 2</th><th>Term 3</th></tr></thead><tbody>${[...SUBJECTS,...MAPEH].map(sub=>`<tr><td>${lab(sub)}</td>${[0,1,2].map(i=>`<td><input type="number" min="0" max="100" style="width:4.5rem;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:.3rem" data-act="grade" data-sub="${sub}" data-q="${i}" value="${(G[sub]||[])[i]??''}" aria-label="${sub} quarter ${i+1}"></td>`).join('')}</tr>`).join('')}</tbody></table></div><div style="display:flex;gap:.7rem;align-items:center;margin-top:.8rem;flex-wrap:wrap"><button class="btn" data-act="saveGrades" type="button">I-save ang grado</button><span class="small muted" id="gmsg"></span></div></div>${reportCard(g)}</section>`;
   }
   if(ui.tab==='rules')b=`<section><h2>Patakaran</h2>${rulesBlock()}</section>`;
   if(ui.tab==='data')b=`<section><h2>Data</h2><div class="card"><p>${DEMO?'DEMO mode ito: ang datos ay naka-save sa browser na ito lang. Ilagay ang Web app URL ng Apps Script sa <code>CONFIG.API_URL</code> sa index.html para magamit ang tunay na Google Sheet.':'Ang accounts, profile, grado at disciplinary cases ay naka-save sa Google Sheet ng portal. Ang attendance at SafeSpace ay binabasa mula sa dalawang tracker mo, at doon pa rin ine-encode at ina-update ang mga ito.'}</p><p class="muted small">Ang listahan ng estudyante (LRN, pangalan, kaarawan) ay galing sa Students sheet ng SafeSpace.</p>${DEMO?'<button class="btn danger" data-act="demoReset">Ibalik sa halimbawang datos</button>':''}</div></section>`;
@@ -563,8 +563,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='g_lrn'){ui.gradeLrn=t.value;render();return}
-  if(t.dataset&&t.dataset.act==='grade'){const g=ui.gradeLrn||S.students[0].lrn;S.grades[g]=S.grades[g]||{};const arr=S.grades[g][t.dataset.sub]=S.grades[g][t.dataset.sub]||['','','',''];
-    arr[+t.dataset.q]=t.value===''?'':Math.max(60,Math.min(100,Math.round(+t.value)));const m=$('gmsg');if(m)m.textContent='May hindi pa na-save na pagbabago.'}
+  if(t.dataset&&t.dataset.act==='grade'){const g=ui.gradeLrn||S.students[0].lrn;S.grades[g]=S.grades[g]||{};const arr=S.grades[g][t.dataset.sub]=S.grades[g][t.dataset.sub]||['','',''];
+    arr[+t.dataset.q]=t.value===''?'':Math.max(0,Math.min(100,Math.round(+t.value)));const m=$('gmsg');if(m)m.textContent='May hindi pa na-save na pagbabago.'}
 });
 const photoOf=f=>f?new Promise(r=>resize(f,r)):Promise.resolve('');
 const loginOk=r=>{setSession({token:r.token,role:r.who.role,id:r.who.id});ui.tab='home';act('state',{})};
