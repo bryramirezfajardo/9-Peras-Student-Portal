@@ -117,7 +117,7 @@ th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mut
 </style>
 <div id="app"></div>
 <div id="modal"></div>
-<div id="busy" class="toast" hidden>Sine-save…</div>
+<div id="busy" class="toast" hidden>Loading…</div>
 <div id="toast" class="toast" role="status" hidden></div>
 <style>
 .auth{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr}
@@ -359,7 +359,46 @@ const ui={tab:'home',auth:'login',err:'',msg:'',date:todayISO(),gradeLrn:null,vi
 let pending=0,chain=Promise.resolve();
 const busy=()=>{const b=document.getElementById('busy');if(b)b.hidden=!pending};
 /* Sunud-sunod ang mga request para hindi magbanggaan ang pag-save sa Sheet. */
+const TR={
+'Mali ang LRN/username o password.':'Incorrect LRN/username or password.',
+'Hinihintay pa ang approval ng adviser sa registration mo.':'Your registration is still waiting for adviser approval.',
+'Hindi na-approve ang registration mo. Kausapin ang adviser.':'Your registration was not approved. Please talk to your adviser.',
+'Hindi tugma sa masterlist ng paaralan ang LRN at kaarawan. Pakitingnan at subukan ulit.':'The LRN and birthdate do not match the school masterlist. Please check and try again.',
+'May account na para sa LRN na ito. Kung nakalimutan mo ang password, lapitan ang adviser.':'An account already exists for this LRN. If you forgot your password, use "Forgot your password?" on the log-in page.',
+'Ang password ay 8 hanggang 100 character at dapat iba sa LRN.':'Password must be 8 to 100 characters and different from the LRN.',
+'Kailangan ang pahintulot sa Privacy Notice.':'You must agree to the Privacy Notice.',
+'Naipadala ang registration. Hintayin ang approval ng adviser bago mag-log in.':'Registration sent. Please wait for adviser approval before logging in.',
+'Mag-log in muna.':'Please log in first.',
+'Nag-expire ang session.':'Session expired.',
+'Na-save na.':'Saved.',
+'Hindi ka awtorisado.':'You are not authorized.',
+'Hindi nahanap ang registration.':'Registration not found.',
+'Na-approve na.':'Approved.',
+'Na-reject na.':'Rejected.',
+'Walang account na ire-reset.':'No account to reset.',
+'Na-reset. Mag-register ulit ang estudyante at i-approve mo.':'Account reset. The student can register again and you can approve it.',
+'Hindi nahanap ang estudyante.':'Student not found.',
+'Na-save ang grado.':'Grades saved.',
+'Kumpletuhin ang case.':'Please complete the case details.',
+'Na-save ang case.':'Case saved.',
+'Hindi nahanap ang case.':'Case not found.',
+'Nabura na ang case.':'Case deleted.',
+'Hindi kilalang aksyon.':'Unknown action.',
+'Masyadong maraming maling subok. Subukan ulit pagkalipas ng 15 minuto.':'Too many failed attempts. Please try again in 15 minutes.',
+'Maling request.':'Invalid request.',
+'May problema sa server. Subukan ulit.':'Server problem. Please try again.'
+};
+const tr=m=>TR[m]||m;
 function act(action,data,onOk){
+  pending++;ui.err='';ui.msg='';busy();
+  const p=chain.then(async()=>{try{
+    const r=await api(action,data||{});
+    if(r.ok){if(r.view)S=Object.assign(S||{},r.view);if(onOk)onOk(r);if(r.msg)ui.msg=tr(r.msg)}
+    else if(r.code==='AUTH'&&session){setSession(null);S=null;ui.err='Session expired. Please log in again.'}
+    else ui.err=tr(r.error)||'Something went wrong.';
+    return r}catch(e){ui.err='Cannot connect to the server. Please try again.';return{ok:false}}});
+  chain=p;return p.then(r=>{pending--;busy();if(!pending)render();return r});
+}
   pending++;ui.err='';ui.msg='';busy();
   const p=chain.then(async()=>{try{
     const r=await api(action,data||{});
@@ -447,7 +486,7 @@ function shell(items,body){
   const me=session.role==='student'?stu(session.id):null;
   return `<div class="shell"><aside class="rail"><div class="brand"><i>P</i>Grade 9 Peras</div>
    <nav aria-label="Pangunahing menu">${items.map(([k,l])=>`<button data-act="tab" data-v="${k}" ${ui.tab===k?'aria-current="page"':''}>${l}</button>`).join('')}</nav>
-   <div class="who">${me?avatar(me):'<span class="avatar" aria-hidden="true">A</span>'}<div style="min-width:0"><b>${esc(me?me.name:S.adviser.name)}</b><br><button class="btn ghost sm" data-act="logout" style="color:inherit;border-color:rgba(255,255,255,.4);margin-top:.2rem">Mag-log out</button></div></div></aside>
+   <div class="who">${me?avatar(me):'<span class="avatar" aria-hidden="true">A</span>'}<div style="min-width:0"><b>${esc(me?me.name:'Adviser')}</b><br><button class="btn ghost sm" data-act="logout" style="color:inherit;border-color:rgba(255,255,255,.4);margin-top:.2rem">Log-out</button></div></div></aside>
    <main class="main" id="main">${body}</main></div>`;
 }
 function reportCard(lrn){
@@ -501,7 +540,7 @@ function profileCard(s,editable){
 /* ======= Student views ======= */
 function studentView(){
   const s=stu(session.id);
-  const items=[['home','Home'],['att','Attendance'],['report','Report card'],['safe','SafeSpace'],['disc','Disciplinary'],['rules','Patakaran'],['profile','Profile']];
+    const items=[['home','Home'],['att','Attendance'],['report',"Learner's Performance Report"],['safe','SafeSpace'],['disc','Disciplinary Report'],['rules',"School's Rules & Regulations"],['profile','Profile']];
   let b='';
   if(ui.tab==='home'){
     const c=attCounts(s.lrn),br=bReports(s.lrn),cs=S.cases.filter(x=>x.lrn===s.lrn);
@@ -527,20 +566,20 @@ function studentView(){
 
 /* ======= Adviser views ======= */
 function adviserView(){
-  const items=[['home','Home'],['roster','Mga estudyante'],['reg','Registrations'],['att','Attendance'],['safe','SafeSpace'],['disc','Disciplinary'],['grades','Grado'],['rules','Patakaran'],['data','Data']];
+  const items=[['home','Home'],['roster','Students'],['reg','Registrations'],['att','Attendance Tracker'],['safe','SafeSpace'],['disc','Disciplinary Report'],['grades',"Learner's Performance Report"],['rules',"School's Rules & Regulations"]];
   const sel=(id,val)=>`<select id="${id}">${S.students.map(s=>`<option value="${s.lrn}" ${s.lrn===val?'selected':''}>${esc(s.name)}</option>`).join('')}</select>`;
   let b='';
-  if(ui.tab==='home'){
+   if(ui.tab==='home'){
     const bd=S.students.filter(bornToday),reg=S.students.filter(s=>s.registered).length;
     const open=Object.values(S.safespace||{}).flat().filter(r=>r.status!=='Sarado').length;
     const flagged=S.students.map(s=>({s,n:bReports(s.lrn).length})).filter(x=>x.n>1);
     const days=(S.meta&&S.meta.attDays)||0;
-    b=`<section><h2>Dashboard ng adviser</h2>
-    ${bd.map(s=>`<div class="banner" role="status"><span style="font-size:2rem" aria-hidden="true">🎂</span><div>Birthday ngayon ni ${esc(s.name)} (${ageToday(s)} taong gulang). Batiin siya!</div></div>`).join('')}
-    ${(S.pending||[]).length?`<div class="card" style="border-left:5px solid var(--brand)"><b>${S.pending.length}</b> na registration ang naghihintay ng approval. <button class="btn sm" data-act="tab" data-v="reg">Buksan</button></div>`:''}
-    <div class="grid tiles"><div class="tile"><span class="small muted">Estudyante</span><b>${S.students.length}</b></div><div class="tile"><span class="small muted">Naka-register</span><b>${reg}</b></div><div class="tile L"><span class="small muted">Bukas na SafeSpace</span><b>${open}</b></div><div class="tile A"><span class="small muted">Disciplinary cases</span><b>${S.cases.length}</b></div></div>
-    <div class="grid g2"><div class="card"><h3>Attendance</h3><p class="muted small">${days} araw ang naitala sa Daily Attendance Tracker.</p><button class="btn ghost sm" data-act="tab" data-v="att">Tingnan ang buod</button></div>
-    <div class="card"><h3>Dapat bantayan</h3>${flagged.map(x=>`<p style="margin:.3rem 0">${esc(x.s.name)}: naireport nang <b>${x.n}</b> beses sa SafeSpace</p>`).join('')||'<p class="muted">Walang paulit-ulit na report.</p>'}</div></div></section>`;
+    b=`<section><h2>Adviser Dashboard</h2>
+    ${bd.map(s=>`<div class="banner" role="status"><span style="font-size:2rem" aria-hidden="true">🎂</span><div>It's ${esc(s.name)}'s birthday today (${ageToday(s)} years old). Send a greeting!</div></div>`).join('')}
+    ${(S.pending||[]).length?`<div class="card" style="border-left:5px solid var(--brand)"><b>${S.pending.length}</b> registration(s) waiting for approval. <button class="btn sm" data-act="tab" data-v="reg">Open</button></div>`:''}
+    <div class="grid tiles"><div class="tile"><span class="small muted">Students</span><b>${S.students.length}</b></div><div class="tile"><span class="small muted">Registered</span><b>${reg}</b></div><div class="tile L"><span class="small muted">Open SafeSpace Reports</span><b>${open}</b></div><div class="tile A"><span class="small muted">Disciplinary Cases</span><b>${S.cases.length}</b></div></div>
+    <div class="grid g2"><div class="card"><h3>Attendance</h3><p class="muted small">${days} days recorded in the Daily Attendance Tracker.</p><button class="btn ghost sm" data-act="tab" data-v="att">View summary</button></div>
+    <div class="card"><h3>Needs attention</h3>${flagged.map(x=>`<p style="margin:.3rem 0">${esc(x.s.name)}: reported <b>${x.n}</b> times in SafeSpace</p>`).join('')||'<p class="muted">No repeated reports.</p>'}</div></div></section>`;
   }
     if(ui.tab==='reg'){
     b=`<section><h2>Registrations</h2><div class="card"><p class="small muted">Before approving, make sure the student made the request. A red warning appears when the typed name does not look like the masterlist name.</p>
@@ -573,8 +612,8 @@ function adviserView(){
   }
   if(ui.tab==='grades'){
     const g=ui.gradeLrn||S.students[0].lrn;const G=S.grades[g]||{};
-    b=`<section><h2>Grado (Learner's performance report)</h2><div class="card"><div class="field" style="max-width:380px"><label for="g_lrn">Estudyante</label>${sel('g_lrn',g)}</div><p class="muted small">Ilagay ang grado kada quarter (60–100), tapos pindutin ang I-save. Awtomatiko ang final grade, general average at MAPEH. I-save muna bago lumipat ng estudyante.</p>
-    <div class="tablewrap"><table><thead><tr><th>Learning area</th><th>Term 1</th><th>Term 2</th><th>Term 3</th></tr></thead><tbody>${[...SUBJECTS,...MAPEH].map(sub=>`<tr><td>${lab(sub)}</td>${[0,1,2].map(i=>`<td><input type="number" min="0" max="100" style="width:4.5rem;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:.3rem" data-act="grade" data-sub="${sub}" data-q="${i}" value="${(G[sub]||[])[i]??''}" aria-label="${sub} quarter ${i+1}"></td>`).join('')}</tr>`).join('')}</tbody></table></div><div style="display:flex;gap:.7rem;align-items:center;margin-top:.8rem;flex-wrap:wrap"><button class="btn" data-act="saveGrades" type="button">I-save ang grado</button><span class="small muted" id="gmsg"></span></div></div>${reportCard(g)}</section>`;
+    b=`<section><h2>Learner's Performance Report</h2><div class="card"><div class="field" style="max-width:380px"><label for="g_lrn">Student</label>${sel('g_lrn',g)}</div><p class="muted small">Enter grades per term (0–100), then click Save Grades. Final grades, general average, and MAPEH are computed automatically. Tip: copy grades from Excel or Google Sheets and paste them into the first cell (Filipino, Term 1). Save before switching students.</p>
+    <div class="tablewrap"><table><thead><tr><th>Learning area</th><th>Term 1</th><th>Term 2</th><th>Term 3</th></tr></thead><tbody>${[...SUBJECTS,...MAPEH].map(sub=>`<tr><td>${lab(sub)}</td>${[0,1,2].map(i=>`<td><input type="number" min="0" max="100" style="width:4.5rem;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:.3rem" data-act="grade" data-sub="${sub}" data-q="${i}" value="${(G[sub]||[])[i]??''}" aria-label="${sub} quarter ${i+1}"></td>`).join('')}</tr>`).join('')}</tbody></table></div><div style="display:flex;gap:.7rem;align-items:center;margin-top:.8rem;flex-wrap:wrap"><button class="btn" data-act="saveGrades" type="button">Save Grades</button><span class="small muted" id="gmsg"></span></div></div>${reportCard(g)}</section>`;
   }
   if(ui.tab==='rules')b=`<section><h2>Patakaran</h2>${rulesBlock()}</section>`;
   if(ui.tab==='data')b=`<section><h2>Data</h2><div class="card"><p>${DEMO?'DEMO mode ito: ang datos ay naka-save sa browser na ito lang. Ilagay ang Web app URL ng Apps Script sa <code>CONFIG.API_URL</code> sa index.html para magamit ang tunay na Google Sheet.':'Ang accounts, profile, grado at disciplinary cases ay naka-save sa Google Sheet ng portal. Ang attendance at SafeSpace ay binabasa mula sa dalawang tracker mo, at doon pa rin ine-encode at ina-update ang mga ito.'}</p><p class="muted small">Ang listahan ng estudyante (LRN, pangalan, kaarawan) ay galing sa Students sheet ng SafeSpace.</p>${DEMO?'<button class="btn danger" data-act="demoReset">Ibalik sa halimbawang datos</button>':''}</div></section>`;
@@ -606,11 +645,22 @@ document.addEventListener('click',e=>{
   if(a==='saveGrades'){const g=ui.gradeLrn||S.students[0].lrn;act('setGrades',{lrn:g,grades:S.grades[g]||{}});return}
   if(a==='demoReset'){try{localStorage.removeItem(LKEY)}catch(x){}setSession(null);S=null;render();return}
 });
-document.addEventListener('change',e=>{
+document.addEventListener('paste',e=>{
   const t=e.target;
-  if(t.id==='g_lrn'){ui.gradeLrn=t.value;render();return}
-  if(t.dataset&&t.dataset.act==='grade'){const g=ui.gradeLrn||S.students[0].lrn;S.grades[g]=S.grades[g]||{};const arr=S.grades[g][t.dataset.sub]=S.grades[g][t.dataset.sub]||['','',''];
-    arr[+t.dataset.q]=t.value===''?'':Math.max(0,Math.min(100,Math.round(+t.value)));const m=$('gmsg');if(m)m.textContent='May hindi pa na-save na pagbabago.'}
+  if(!t.dataset||t.dataset.act!=='grade')return;
+  const raw=((e.clipboardData||window.clipboardData).getData('text')||'').replace(/[\r\n]+$/,'');
+  if(!/[\t\n]/.test(raw))return;
+  e.preventDefault();
+  const g=ui.gradeLrn||S.students[0].lrn,subs=[...SUBJECTS,...MAPEH];
+  const r0=subs.indexOf(t.dataset.sub),q0=+t.dataset.q;
+  S.grades[g]=S.grades[g]||{};
+  raw.split(/\r?\n/).forEach((line,i)=>line.split('\t').forEach((cell,j)=>{
+    const sub=subs[r0+i],q=q0+j;if(!sub||q>2)return;
+    const arr=S.grades[g][sub]=S.grades[g][sub]||['','',''];
+    const n=parseFloat(String(cell).replace(',','.'));
+    arr[q]=isNaN(n)?'':Math.max(0,Math.min(100,Math.round(n)));
+  }));
+  render();const m=$('gmsg');if(m)m.textContent='Pasted. Review the grades, then click Save Grades.';
 });
 const photoOf=f=>f?new Promise(r=>resize(f,r)):Promise.resolve('');
 const loginOk=r=>{setSession({token:r.token,role:r.who.role,id:r.who.id});ui.tab='home';act('state',{})};
