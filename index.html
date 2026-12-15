@@ -445,7 +445,7 @@ function authView(){
     <div class="field"><label for="r_name">Full name (Last name, First name, M.I.)</label><input id="r_name" required placeholder="Dela Cruz, Juan A."></div>
     <div class="row"><div class="field"><label for="r_contact">Your contact number</label><input id="r_contact" inputmode="tel" required></div><div class="field"><label for="r_parent">Parent/guardian contact number</label><input id="r_parent" inputmode="tel" required></div></div>
     <div class="field"><label for="r_addr">Address</label><textarea id="r_addr" rows="2" required></textarea></div>
-    <div class="row"><div class="field"><label for="r_photo">Profile picture</label><input id="r_photo" type="file" accept="image/*"></div><div class="field"><label for="r_pw">Create a password (at least 8 characters)</label><input id="r_pw" type="password" minlength="8" required autocomplete="new-password"></div></div>
+    <div class="row"><div class="field"><label for="r_photo">Profile picture</label><input id="r_photo" type="file" accept="image/*"><div id="r_photo_box"></div></div><div class="field"><label for="r_pw">Create a password (at least 8 characters)</label><input id="r_pw" type="password" minlength="8" required autocomplete="new-password"></div></div>
     <label class="small" style="display:flex;gap:.5rem;margin-bottom:.8rem"><input type="checkbox" id="r_consent" required style="margin-top:.25rem"><span>I have read the <a href="#" data-act="privacy">Privacy Notice</a> and I (and my parent or guardian) consent to the processing of my data for the purposes of this section.</span></label>
     <div class="err" role="alert">${esc(ui.err)}</div><button class="btn">Create account</button></form>`
    :fg?`<form id="forgotForm"><p class="small muted">Enter your LRN and birthdate, then choose a new password. Your adviser must approve the request before the new password works.</p>
@@ -553,7 +553,7 @@ function studentView(){
   if(ui.tab==='profile')b=`<section><h2>Student's Profile</h2>${profileCard(s)}<form class="card" id="profForm"><h3 style="margin-bottom:.7rem">Palitan ang detalye</h3>
     <div class="row"><div class="field"><label for="p_contact">Contact number</label><input id="p_contact" value="${esc(s.contact)}"></div><div class="field"><label for="p_parent">Contact number ng magulang</label><input id="p_parent" value="${esc(s.parent)}"></div></div>
     <div class="field"><label for="p_addr">Address</label><textarea id="p_addr" rows="2">${esc(s.address)}</textarea></div>
-    <div class="field"><label for="p_photo">Bagong larawan</label><input id="p_photo" type="file" accept="image/*"></div>
+    <div class="field"><label for="p_photo">Bagong larawan</label><input id="p_photo" type="file" accept="image/*"><div id="p_photo_box"></div></div>
     <p class="muted small">Ang LRN, pangalan at kaarawan ay ang adviser lang ang makakapagbago. <a href="#" data-act="privacy">Privacy Notice</a></p>
     <button class="btn">I-save</button></form></section>`;
   return shell(items,b);
@@ -679,13 +679,32 @@ document.addEventListener('submit',async e=>{
   const v=x=>$(x).value.trim();
   if(id==='loginForm')act('login',{user:v('l_user'),pw:$('l_pw').value},loginOk);
   if(id==='regForm'){
-    const photo=await photoOf($('r_photo').files[0]);
+    const photo=cropOf('r_photo');
     act('register',{lrn:v('r_lrn'),name:v('r_name'),bday:$('r_bday').value,contact:v('r_contact'),parent:v('r_parent'),address:v('r_addr'),pw:$('r_pw').value,consent:$('r_consent').checked,photo},()=>{ui.auth='login'});
   }
     if(id==='forgotForm')act('forgot',{lrn:v('f_lrn'),bday:$('f_bday').value,pw:$('f_pw').value},()=>{ui.auth='login'});
-  if(id==='profForm'){const photo=await photoOf($('p_photo').files[0]);act('updateProfile',{contact:v('p_contact'),parent:v('p_parent'),address:v('p_addr'),photo})}
+  if(id==='profForm'){const photo=cropOf('p_photo');act('updateProfile',{contact:v('p_contact'),parent:v('p_parent'),address:v('p_addr'),photo})}
   if(id==='addCase')act('addCase',{lrn:$('c_lrn').value,offense:$('c_off').value,date:$('c_date').value,action:v('c_act'),status:$('c_stat').value,notes:v('c_notes')});
 });
+/* Drag-to-position na larawan */
+const CR={};let DR=null;
+const cropOf=id=>{const cv=$(id+'_cv');return cv&&CR[id]?cv.toDataURL('image/jpeg',.8):''};
+function drawCr(id){const c=CR[id],cv=$(id+'_cv');if(!c||!cv)return;const x=cv.getContext('2d');x.clearRect(0,0,200,200);x.drawImage(c.im,c.ox,c.oy,c.im.width*c.sc,c.im.height*c.sc)}
+document.addEventListener('change',e=>{
+  const t=e.target;if(!t||(t.id!=='p_photo'&&t.id!=='r_photo'))return;
+  const box=$(t.id+'_box'),f=t.files[0];delete CR[t.id];if(box)box.innerHTML='';if(!f||!box)return;
+  const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+    const sc=200/Math.min(im.width,im.height);CR[t.id]={im,sc,ox:(200-im.width*sc)/2,oy:0};
+    box.innerHTML=`<canvas id="${t.id}_cv" width="200" height="200" style="width:200px;max-width:100%;border-radius:50%;cursor:grab;touch-action:none;background:#000;margin-top:.5rem"></canvas><p class="small muted">I-drag ang larawan para ma-center ang mukha.</p>`;
+    drawCr(t.id)};im.src=r.result};r.readAsDataURL(f);
+});
+document.addEventListener('pointerdown',e=>{const cv=e.target.closest&&e.target.closest('canvas[id$="_cv"]');if(!cv)return;DR={id:cv.id.slice(0,-3),x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);e.preventDefault()});
+document.addEventListener('pointermove',e=>{
+  if(!DR)return;const c=CR[DR.id],cv=$(DR.id+'_cv');if(!c||!cv)return;const k=200/cv.getBoundingClientRect().width;
+  c.ox=Math.min(0,Math.max(200-c.im.width*c.sc,c.ox+(e.clientX-DR.x)*k));
+  c.oy=Math.min(0,Math.max(200-c.im.height*c.sc,c.oy+(e.clientY-DR.y)*k));
+  DR.x=e.clientX;DR.y=e.clientY;drawCr(DR.id)});
+document.addEventListener('pointerup',()=>{DR=null});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').innerHTML=''});
 if(session&&!DEMO&&!session.token)setSession(null);
 render();
