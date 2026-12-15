@@ -228,6 +228,7 @@ function core(db,action,d,who,H){
     if(w.role==='adviser'){
       v.students=db.roster.map(pub);v.grades=db.grades;v.cases=db.cases;
       v.pending=db.roster.filter(function(r){return db.accounts[r.lrn]&&db.accounts[r.lrn].status==='Pending'}).map(function(r){var a=db.accounts[r.lrn];return{lrn:r.lrn,name:r.name,submittedName:a.submittedName||'',nameMatch:a.nameMatch!==false,createdAt:a.createdAt||''}});
+      v.resets=db.roster.filter(function(r){var a=db.accounts[r.lrn];return a&&a.resetHash}).map(function(r){return{lrn:r.lrn,name:r.name}});
       if(db.attendance)v.attendance=db.attendance;
       if(db.safespace)v.safespace=db.safespace;
     }else{
@@ -270,6 +271,14 @@ function core(db,action,d,who,H){
     mark('accounts');mark('profiles');
     return {res:{ok:true,msg:'Naipadala ang registration. Hintayin ang approval ng adviser bago mag-log in.'},dirty:dirty,who:null};
   }
+  if(action==='forgot'){
+  var fl=clean(d.lrn,20),fs=findRoster(db,fl),fa=fs&&db.accounts[fl];
+  if(!fs||fs.bday!==clean(d.bday,10)||!fa||fa.status!=='Approved')return fail('We could not match that LRN and birthdate to an approved account.');
+  var np=String(d.pw||'');
+  if(np.length<8||np.length>100||np===fl)return fail('Password must be 8 to 100 characters and different from the LRN.');
+  fa.resetHash=H(np,fl);mark('accounts');
+  return {res:{ok:true,msg:'Request sent. Your new password will work after your adviser approves it.'},dirty:dirty,who:null};
+}
   if(!who)return fail('Mag-log in muna.','AUTH');
   if(who.role==='student'&&!findRoster(db,who.id))return fail('Nag-expire ang session.','AUTH');
   if(action==='state')return done(who);
@@ -288,6 +297,13 @@ function core(db,action,d,who,H){
     ac.status=action==='approve'?'Approved':'Rejected';mark('accounts');
     return done(who,{msg:action==='approve'?'Na-approve na.':'Na-reject na.'});
   }
+  if(action==='approveReset'||action==='rejectReset'){
+  var rc=db.accounts[clean(d.lrn,20)];
+  if(!rc||!rc.resetHash)return fail('Request not found.');
+  if(action==='approveReset')rc.hash=rc.resetHash;
+  rc.resetHash='';mark('accounts');
+  return done(who,{msg:action==='approveReset'?'New password approved.':'Request rejected.'});
+}
   if(action==='resetReg'){
     var rl=clean(d.lrn,20);if(!db.accounts[rl])return fail('Walang account na ire-reset.');
     delete db.accounts[rl];mark('accounts');
