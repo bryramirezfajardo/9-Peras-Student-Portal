@@ -399,17 +399,7 @@ function act(action,data,onOk){
     return r}catch(e){ui.err='Cannot connect to the server. Please try again.';return{ok:false}}});
   chain=p;return p.then(r=>{pending--;busy();if(!pending)render();return r});
 }
-  pending++;ui.err='';ui.msg='';busy();
-  const p=chain.then(async()=>{try{
-    const r=await api(action,data||{});
-    if(r.ok){if(r.view)S=Object.assign(S||{},r.view);if(onOk)onOk(r);if(r.msg)ui.msg=r.msg}
-    else if(r.code==='AUTH'&&session){setSession(null);S=null;ui.err='Nag-expire ang session. Mag-log in ulit.'}
-    else ui.err=r.error||'May problema.';
-    return r}catch(e){ui.err='Hindi makakonekta sa server. Subukan ulit.';return{ok:false}}});
-  chain=p;return p.then(r=>{pending--;busy();if(!pending)render();return r});
-}
-
-/* ======= Helpers ======= */
+  /* ======= Helpers ======= */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=iso=>iso?new Date(iso+'T00:00:00').toLocaleDateString('fil-PH',{year:'numeric',month:'long',day:'numeric'}):'';
 const fmtS=iso=>new Date(iso+'T00:00:00').toLocaleDateString('fil-PH',{weekday:'short',month:'short',day:'numeric'});
