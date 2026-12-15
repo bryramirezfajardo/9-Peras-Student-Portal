@@ -298,7 +298,7 @@ if(typeof module!=='undefined')module.exports={core:core,seedDb:seedDb,SUBJECTS:
 <script>
 /* ======= Koneksyon sa data ======= */
 /* Ilagay dito ang Web app URL ng Apps Script (nagtatapos sa /exec). Kapag walang laman, DEMO mode ito at sa browser lang naka-save. */
-const CONFIG={API_URL:'',SAFESPACE_URL:'',ATTENDANCE_URL:''}; // ilagay ang link ng dalawang tracker para may button sa dashboard ng adviser
+const CONFIG={API_URL:'https://script.google.com/macros/s/AKfycbzlPiOTcdxVUqSctsQoxVAVqukIdALw8vSdR4GCIpP8e-Ge-LxmgRKDB-u62-nXE_HS/exec',SAFESPACE_URL:'',ATTENDANCE_URL:'https://script.google.com/macros/s/AKfycbxHmeBlvATI1pu_zm6k6lX_tfnphNdZcCrq3L_iZZcozPZO41Y10cl7BXwfVj1UpfPt/exec'};
 const DEMO=!CONFIG.API_URL;
 const MONTHS=[['Jun',5],['Jul',6],['Aug',7],['Sep',8],['Oct',9],['Nov',10],['Dec',11],['Jan',0],['Feb',1],['Mar',2]];
 const LKEY='peras_portal_demo_v2';
