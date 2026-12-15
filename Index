@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="fil">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9 Peras Student Portal</title>
+<meta name="claude:search" content="Class portal for a Grade 9 section called Peras. Students register and log in to see grades in a DepEd-style report card, daily attendance counts, SafeSpace bullying reports, disciplinary cases and birthday greetings. The adviser has a dashboard with the class roster, attendance marking, report management and birthday alerts. Green school-portal look with a data privacy notice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: left rail navigation + content column; summary tiles first, details below. */
+:root{
+  --bg:#f3f6ef; --surface:#ffffff; --ink:#1c2a20; --muted:#5d6b61; --line:#dbe3d5;
+  --brand:#2f6b3a; --brand-ink:#ffffff; --accent:#d9a521; --soft:#e6f0df;
+  --good:#2f7d45; --warn:#b7791f; --bad:#b3372f; --info:#2b6a9e;
+  --bg-grad:linear-gradient(135deg,#eaf6d8 0%,#cde9c6 42%,#f6ecc0 100%);
+  --rail-bg:linear-gradient(170deg,#2f6b3a 0%,#1f4d2c 100%); --rail-ink:#ffffff;
+  --hero-bg:linear-gradient(150deg,#2f6b3a 0%,#4a9a4f 55%,#d9a521 135%);
+  --font-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --font-body:'Source Sans 3','Segoe UI',system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111a14; --surface:#18241c; --ink:#e7efe6; --muted:#9fb0a3; --line:#2a3b2f;
+  --brand:#5fae6e; --brand-ink:#0c160f; --accent:#e5b73b; --soft:#1f3326;
+  --good:#6cc283; --warn:#e0b050; --bad:#ee7d73; --info:#6fb0e3; --bg-grad:linear-gradient(135deg,#0f1c14 0%,#183222 50%,#2a2a14 100%); --rail-bg:linear-gradient(170deg,#1e4a2b,#12301b); --rail-ink:#eaf5e6; --hero-bg:linear-gradient(150deg,#16361f,#2d6a3a 70%,#6b5a14 135%); color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#111a14; --surface:#18241c; --ink:#e7efe6; --muted:#9fb0a3; --line:#2a3b2f;
+  --brand:#5fae6e; --brand-ink:#0c160f; --accent:#e5b73b; --soft:#1f3326;
+  --good:#6cc283; --warn:#e0b050; --bad:#ee7d73; --info:#6fb0e3; --bg-grad:linear-gradient(135deg,#0f1c14 0%,#183222 50%,#2a2a14 100%); --rail-bg:linear-gradient(170deg,#1e4a2b,#12301b); --rail-ink:#eaf5e6; --hero-bg:linear-gradient(150deg,#16361f,#2d6a3a 70%,#6b5a14 135%); color-scheme:dark;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);background-image:var(--bg-grad);background-attachment:fixed;color:var(--ink);font:16px/1.5 var(--font-body);min-height:100vh}
+h1,h2,h3{font-family:var(--font-display);line-height:1.2;margin:0;text-wrap:balance}
+h2{font-size:1.5rem} h3{font-size:1.1rem}
+a{color:var(--brand)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn{background:var(--brand);color:var(--brand-ink);border:0;border-radius:8px;padding:.6rem 1rem;font-weight:600;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--brand);border:1px solid var(--line)}
+.btn.sm{padding:.3rem .6rem;font-size:.85rem}
+.btn.danger{background:var(--bad);color:#fff}
+.muted{color:var(--muted)} .small{font-size:.875rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.1rem}
+.grid{display:grid;gap:1rem}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.tiles{grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;border-top:4px solid var(--line)}
+.tile b{display:block;font:700 1.9rem var(--font-display);font-variant-numeric:tabular-nums}
+.tile.P{border-top-color:var(--good)} .tile.A{border-top-color:var(--bad)} .tile.L{border-top-color:var(--warn)} .tile.E{border-top-color:var(--info)} .tile.H{border-top-color:var(--accent)}
+.field{display:flex;flex-direction:column;gap:.25rem;margin-bottom:.8rem}
+.field label{font-weight:600;font-size:.9rem}
+.field input,.field select,.field textarea{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.55rem .7rem;width:100%}
+.row{display:flex;gap:.75rem;flex-wrap:wrap;align-items:flex-end}
+.row>*{flex:1 1 180px;min-width:0}
+.pill{display:inline-block;border-radius:99px;padding:.1rem .65rem;font-size:.8rem;font-weight:700;background:var(--soft);color:var(--brand)}
+.pill.good{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.pill.warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.pill.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.pill.info{background:color-mix(in srgb,var(--info) 18%,transparent);color:var(--info)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:.5rem .6rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--soft);display:inline-grid;place-items:center;font:700 1rem var(--font-display);color:var(--brand);flex:none;overflow:hidden}
+.avatar.lg{width:96px;height:96px;font-size:2rem}
+.banner{border-radius:12px;padding:1rem 1.2rem;background:linear-gradient(100deg,var(--accent),#f0cf6a);color:#2b2000;font-weight:600;display:flex;gap:.75rem;align-items:center;margin-bottom:1rem}
+.err{color:var(--bad);font-weight:600;min-height:1.3em}
+.toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.6rem 1.1rem;border-radius:99px;font-weight:600;z-index:60;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.toast.bad{background:var(--bad);color:#fff}
+.demo{font-size:.78rem;border:1px dashed var(--warn);color:var(--warn);border-radius:6px;padding:.1rem .45rem;display:inline-block}
+</style>
+</head>
+<body>
+<style>
+.shell{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+.rail{background:var(--rail-bg);color:var(--rail-ink);padding:1.2rem .9rem;display:flex;flex-direction:column;gap:1rem;position:sticky;top:0;height:100vh}
+.rail .brand{font:800 1.3rem var(--font-display);display:flex;gap:.6rem;align-items:center}
+.rail .brand i{font-style:normal;background:var(--accent);color:#2b2000;border-radius:50%;width:34px;height:34px;display:grid;place-items:center}
+.rail nav{display:flex;flex-direction:column;gap:.2rem;flex:1;overflow-y:auto}
+.rail nav button{background:transparent;border:0;color:inherit;text-align:left;padding:.6rem .75rem;border-radius:8px;cursor:pointer;font-weight:600;opacity:.85}
+.rail nav button:hover{background:rgba(255,255,255,.12)}
+.rail nav button[aria-current="page"]{background:rgba(255,255,255,.22);opacity:1}
+.rail .who{font-size:.85rem;display:flex;gap:.6rem;align-items:center}
+.main{padding:1.5rem clamp(1rem,3vw,2.5rem) 3rem;min-width:0;max-width:1100px}
+.main>section{display:flex;flex-direction:column;gap:1rem}
+@media (max-width:760px){
+  .shell{grid-template-columns:1fr}
+  .rail{position:static;height:auto;flex-direction:column;padding:.8rem}
+  .rail nav{flex-direction:row;flex-wrap:wrap}
+}
+</style>
+<div id="app"></div>
+<div id="modal"></div>
+<div id="busy" class="toast" hidden>Sine-save…</div>
+<div id="toast" class="toast" role="status" hidden></div>
+<style>
+.auth{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr}
+.auth .hero{background:var(--hero-bg);color:#fff;padding:clamp(1.5rem,5vw,4rem);display:flex;flex-direction:column;justify-content:center;gap:1rem}
+.auth .hero h1{font-size:clamp(2.2rem,5vw,3.6rem)}
+.auth .hero .pear{width:72px;height:72px}
+.auth .panel{padding:clamp(1.2rem,4vw,3rem);display:flex;flex-direction:column;justify-content:center;max-width:520px;width:100%;margin:auto}
+.tabs{display:flex;gap:.4rem;margin-bottom:1rem;flex-wrap:wrap}
+.tabs button{background:transparent;border:1px solid var(--line);border-radius:99px;padding:.35rem .9rem;cursor:pointer;font-weight:600}
+.tabs button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.modal-bg{position:fixed;inset:0;background:rgba(10,20,12,.6);display:grid;place-items:center;padding:1rem;z-index:50}
+.modal{background:var(--surface);border-radius:14px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:1.4rem}
+.modal h3{margin-bottom:.6rem}
+.modal ul{padding-left:1.2rem}
+@media (max-width:760px){.auth{grid-template-columns:1fr}.auth .hero{padding:1.5rem}}
+</style>
+<style>
+.sf9{background:#fff;color:#111;border:1px solid #999;padding:1.4rem;font-family:'Times New Roman',Georgia,serif}
+.sf9 h2,.sf9 h3{font-family:'Times New Roman',Georgia,serif;color:#111}
+.sf9 .hd{text-align:center;line-height:1.35}
+.sf9 .hd small{display:block;font-size:.8rem}
+.sf9 .hd h2{font-size:1.15rem;margin:.5rem 0 .1rem;letter-spacing:.03em}
+.sf9 table{font-size:.9rem}
+.sf9 th,.sf9 td{border:1px solid #444;padding:.3rem .45rem;color:#111;text-transform:none;letter-spacing:0;font-size:.88rem}
+.sf9 th{background:#efefef;text-align:center}
+.sf9 td.c{text-align:center}
+.sf9 .info{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.3rem 1.5rem;margin:.8rem 0;font-size:.95rem}
+.sf9 .info span{border-bottom:1px solid #444;display:block;font-weight:700}
+.sf9 .sub td:first-child{padding-left:1.6rem}
+.sf9 .sig{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:2rem;text-align:center;font-size:.9rem}
+.sf9 .sig div{border-top:1px solid #111;padding-top:.2rem}
+@media print{.rail,.noprint{display:none!important}.shell{display:block}body{background:#fff}.main{padding:0;max-width:none}}
+</style>
+<script>
+/* ===== CORE: iisang lohika para sa Apps Script (server) at sa demo mode ng browser ===== */
+var SUBJECTS=['Filipino','English','Mathematics','Science','Araling Panlipunan','Edukasyon sa Pagpapakatao','Technology and Livelihood Education'];
+var MAPEH=['Music','Arts','Physical Education','Health'];
+/* DRAFT na listahan. Papalitan ng opisyal na Disciplinary Code ng paaralan. */
+var OFFENSES=[
+ {id:'uniform',name:'Hindi tamang uniporme',level:'Minor',sanc:['Verbal warning','Written warning + pag-abiso sa magulang','Conference sa magulang']},
+ {id:'id',name:'Walang ID',level:'Minor',sanc:['Verbal warning','Written warning','Conference sa magulang']},
+ {id:'late',name:'Madalas na pagpasok nang huli',level:'Minor',sanc:['Verbal warning','Written warning','Conference sa magulang']},
+ {id:'phone',name:'Paggamit ng cellphone sa klase nang walang pahintulot',level:'Minor',sanc:['Verbal warning','Pansamantalang kukunin ang gadget','Conference sa magulang']},
+ {id:'litter',name:'Pagtatapon ng basura kung saan-saan',level:'Minor',sanc:['Verbal warning','Community service','Conference sa magulang']},
+ {id:'vape',name:'Vaping / paninigarilyo',level:'Major',sanc:['Conference sa magulang + guidance counseling','Suspension','Mas mabigat na aksyon ayon sa Student Handbook']},
+ {id:'cheat',name:'Pandaraya sa pagsusulit',level:'Major',sanc:['Zero sa gawain + conference','Conference + counseling','Mas mabigat na aksyon']},
+ {id:'vandal',name:'Pagsira o pagsulat sa gamit ng paaralan',level:'Major',sanc:['Pagbabayad/pag-aayos + conference','Suspension','Mas mabigat na aksyon']},
+ {id:'bully',name:'Bullying (kumpirmado matapos ang SafeSpace review)',level:'Major',sanc:['Counseling + conference','Suspension','Mas mabigat na aksyon ayon sa Anti-Bullying Act']}
+];
+
+function pad2(n){return (n<10?'0':'')+n}
+function isoOf(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
+function todayISO(){return isoOf(new Date())}
+function addDays(iso,n){var d=new Date(iso+'T00:00:00');d.setDate(d.getDate()+n);return isoOf(d)}
+function clean(v,max){return String(v==null?'':v).replace(/[\u0000-\u001f]/g,' ').trim().slice(0,max||200)}
+function norm(s){return String(s).toLowerCase().replace(/[^a-z0-9ñ]/g,'')}
+function validDate(s){return /^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(new Date(s+'T00:00:00'))}
+function newId(p){return p+Date.now().toString(36)+Math.floor(Math.random()*1296).toString(36)}
+function findRoster(db,lrn){for(var i=0;i<db.roster.length;i++)if(db.roster[i].lrn===lrn)return db.roster[i];return null}
+
+/* Pinaluluwag ang paghahambing ng pangalan (walang accent, hindi mahalaga ang pagkakasunod, walang Jr./III).
+   Pang-FLAG lang ito para sa adviser; hindi ito nagba-block ng registration. */
+function nameTokens(s){
+  var t=String(s||'');try{t=t.normalize('NFD').replace(/[̀-ͯ]/g,'')}catch(e){}
+  return t.toLowerCase().replace(/[^a-z\s]/g,' ').split(/\s+/).filter(function(x){return x&&['jr','sr','ii','iii','iv'].indexOf(x)<0});
+}
+function namesLookAlike(typed,roster){
+  var a=nameTokens(typed),b=nameTokens(roster);if(!a.length||!b.length)return false;
+  var small=a.length<=b.length?a:b,big=a.length<=b.length?b:a;
+  return small.length>=2&&small.every(function(t){return big.indexOf(t)>=0});
+}
+
+/* DEMO lang: gawa-gawang datos. Sa totoong sistema, galing ang roster sa SafeSpace sheet,
+   at ang attendance at SafeSpace ay galing sa dalawang tracker. */
+function seedDb(H){
+  var t=todayISO(),md=t.slice(5);
+  var names=[['100000000001','Dela Cruz, Juan A.','2011-03-12'],['100000000002','Santos, Maria Clara B.','2010-11-02'],['100000000003','Reyes, Mark Anthony C.','2011-'+md],['100000000004','Bautista, Angelica D.','2011-07-21'],['100000000005','Garcia, Paolo E.','2010-12-30'],['100000000006','Mendoza, Sofia F.','2011-01-15'],['100000000007','Villanueva, Carlo G.','2011-05-09'],['100000000008','Aquino, Bea H.','2010-09-18']];
+  var db={adviserHash:H('peras2026','adviser'),roster:names.map(function(n){return{lrn:n[0],name:n[1],bday:n[2]}}),accounts:{},profiles:{},grades:{},cases:[],attendance:{},safespace:{},meta:{}};
+  db.accounts['100000000001']={hash:H('demo12345','100000000001'),status:'Approved',submittedName:'Dela Cruz, Juan A.',nameMatch:true,createdAt:new Date().toISOString(),consent:new Date().toISOString()};
+  db.profiles['100000000001']={contact:'09170000001',parent:'09180000001',address:'Halimbawang address, Maynila',photo:''};
+  db.accounts['100000000002']={hash:H('demo12345','100000000002'),status:'Pending',submittedName:'Maria Santos',nameMatch:true,createdAt:new Date().toISOString(),consent:new Date().toISOString()};
+  db.accounts['100000000004']={hash:H('demo12345','100000000004'),status:'Pending',submittedName:'Angel Bautista',nameMatch:false,createdAt:new Date().toISOString(),consent:new Date().toISOString()};
+  var d=t,days=[];
+  while(days.length<18){d=addDays(d,-1);var wd=new Date(d+'T00:00:00').getDay();if(wd>0&&wd<6)days.push(d)}
+  days.reverse();
+  db.roster.forEach(function(st,k){
+    db.attendance[st.lrn]=days.map(function(day,i){var r=(i*7+k*13+k*k)%23;return{d:day,s:r===0?'ABSENT':r===1?'HALF-DAY':r===2?'EXCUSE':'PRESENT',late:r===3?1:0}});
+    db.grades[st.lrn]={};SUBJECTS.concat(MAPEH).forEach(function(sub,j){db.grades[st.lrn][sub]=[78+((k*3+j*5)%18),79+((k*5+j*3)%17),'','']});
+  });
+  db.safespace['100000000003']=[{id:'SS-DEMO-1',date:addDays(t,-12),types:'Verbal Bullying',status:'Sinusuri'},{id:'SS-DEMO-2',date:addDays(t,-4),types:'Verbal Bullying',status:'Bago'}];
+  db.cases=[{id:'D1',date:addDays(t,-9),lrn:'100000000005',offense:'uniform',action:'Verbal warning',status:'Closed',notes:'Halimbawang datos.'}];
+  db.meta={attStart:days[0],attDays:days.length};
+  return db;
+}
+
+/* core(db, action, data, who, H) -> {res, dirty, who}.
+   H(password, ident) ay ang hash function. Ang `who` ay galing sa server-side session, hindi sa client. */
+function core(db,action,d,who,H){
+  var dirty=[];
+  function mark(t){if(dirty.indexOf(t)<0)dirty.push(t)}
+  function fail(m,code){return {res:{ok:false,error:m,code:code||''},dirty:[],who:null}}
+  function pub(r){
+    var p=db.profiles[r.lrn]||{},a=db.accounts[r.lrn];
+    return {lrn:r.lrn,name:r.name,bday:r.bday,status:a?a.status:'',registered:!!(a&&a.status==='Approved'),contact:p.contact||'',parent:p.parent||'',address:p.address||'',photo:p.photo||''};
+  }
+  function view(w){
+    var v={adviser:{name:'Adviser ng Peras'},meta:db.meta||{}};
+    if(w.role==='adviser'){
+      v.students=db.roster.map(pub);v.grades=db.grades;v.cases=db.cases;
+      v.pending=db.roster.filter(function(r){return db.accounts[r.lrn]&&db.accounts[r.lrn].status==='Pending'}).map(function(r){var a=db.accounts[r.lrn];return{lrn:r.lrn,name:r.name,submittedName:a.submittedName||'',nameMatch:a.nameMatch!==false,createdAt:a.createdAt||''}});
+      if(db.attendance)v.attendance=db.attendance;
+      if(db.safespace)v.safespace=db.safespace;
+    }else{
+      var me=findRoster(db,w.id);
+      v.students=[pub(me)];v.grades={};v.grades[me.lrn]=db.grades[me.lrn]||{};
+      v.cases=db.cases.filter(function(c){return c.lrn===me.lrn});v.pending=[];
+      if(db.attendance){v.attendance={};v.attendance[me.lrn]=db.attendance[me.lrn]||[]}
+      if(db.safespace){v.safespace={};
+        /* Hindi ibinibigay sa estudyante ang ID ng report o anumang detalye na maaaring magturo sa nag-report. */
+        v.safespace[me.lrn]=(db.safespace[me.lrn]||[]).map(function(x){return{date:x.date,types:x.types,status:x.status}})}
+    }
+    return v;
+  }
+  function done(w,extra){var res={ok:true,view:view(w)};if(extra)for(var k in extra)res[k]=extra[k];return {res:res,dirty:dirty,who:null}}
+  function loggedIn(w){var o=done(w);o.who=w;o.res.who=w;return o}
+
+  if(action==='login'){
+    var u=clean(d.user,40),pw=String(d.pw||'');
+    if(u.toLowerCase()==='adviser'){
+      if(db.adviserHash&&H(pw,'adviser')===db.adviserHash)return loggedIn({role:'adviser',id:'adviser'});
+      return fail('Mali ang LRN/username o password.');
+    }
+    var r=findRoster(db,u),a=r&&db.accounts[u];
+    if(!a||!a.hash||H(pw,u)!==a.hash)return fail('Mali ang LRN/username o password.');
+    if(a.status==='Pending')return fail('Hinihintay pa ang approval ng adviser sa registration mo.');
+    if(a.status!=='Approved')return fail('Hindi na-approve ang registration mo. Kausapin ang adviser.');
+    return loggedIn({role:'student',id:u});
+  }
+  if(action==='register'){
+    var lrn=clean(d.lrn,20),st=findRoster(db,lrn);
+    if(!st||st.bday!==clean(d.bday,10))return fail('Hindi tugma sa masterlist ng paaralan ang LRN at kaarawan. Pakitingnan at subukan ulit.');
+    if(db.accounts[lrn]&&db.accounts[lrn].status!=='Rejected')return fail('May account na para sa LRN na ito. Kung nakalimutan mo ang password, lapitan ang adviser.');
+    var pass=String(d.pw||'');
+    if(pass.length<8||pass.length>100||pass===lrn)return fail('Ang password ay 8 hanggang 100 character at dapat iba sa LRN.');
+    if(d.consent!==true)return fail('Kailangan ang pahintulot sa Privacy Notice.');
+    var ph=clean(d.photo,45000);if(ph&&ph.indexOf('data:image/jpeg;base64,')!==0)ph='';
+    var typed=clean(d.name,120);
+    db.accounts[lrn]={hash:H(pass,lrn),status:'Pending',submittedName:typed,nameMatch:namesLookAlike(typed,st.name),createdAt:new Date().toISOString(),consent:new Date().toISOString()};
+    db.profiles[lrn]={contact:clean(d.contact,30),parent:clean(d.parent,30),address:clean(d.address,300),photo:ph};
+    mark('accounts');mark('profiles');
+    return {res:{ok:true,msg:'Naipadala ang registration. Hintayin ang approval ng adviser bago mag-log in.'},dirty:dirty,who:null};
+  }
+  if(!who)return fail('Mag-log in muna.','AUTH');
+  if(who.role==='student'&&!findRoster(db,who.id))return fail('Nag-expire ang session.','AUTH');
+  if(action==='state')return done(who);
+  if(action==='updateProfile'){
+    if(who.role!=='student')return fail('Hindi ka awtorisado.','FORBID');
+    var p=db.profiles[who.id]=db.profiles[who.id]||{};
+    p.contact=clean(d.contact,30);p.parent=clean(d.parent,30);p.address=clean(d.address,300);
+    if(d.photo&&String(d.photo).indexOf('data:image/jpeg;base64,')===0&&String(d.photo).length<45000)p.photo=d.photo;
+    mark('profiles');return done(who,{msg:'Na-save na.'});
+  }
+  if(who.role!=='adviser')return fail('Hindi ka awtorisado.','FORBID');
+
+  if(action==='approve'||action==='reject'){
+    var ac=db.accounts[clean(d.lrn,20)];
+    if(!ac||ac.status!=='Pending')return fail('Hindi nahanap ang registration.');
+    ac.status=action==='approve'?'Approved':'Rejected';mark('accounts');
+    return done(who,{msg:action==='approve'?'Na-approve na.':'Na-reject na.'});
+  }
+  if(action==='resetReg'){
+    var rl=clean(d.lrn,20);if(!db.accounts[rl])return fail('Walang account na ire-reset.');
+    delete db.accounts[rl];mark('accounts');
+    return done(who,{msg:'Na-reset. Mag-register ulit ang estudyante at i-approve mo.'});
+  }
+  if(action==='setGrades'){
+    var gs=findRoster(db,clean(d.lrn,20));if(!gs)return fail('Hindi nahanap ang estudyante.');
+    var out={};
+    SUBJECTS.concat(MAPEH).forEach(function(sub){
+      var a2=(d.grades&&d.grades[sub])||[];out[sub]=[0,1,2,3].map(function(i){var v=a2[i];if(v===''||v==null)return '';v=Math.round(Number(v));return (v>=60&&v<=100)?v:''});
+    });
+    db.grades[gs.lrn]=out;mark('grades');return done(who,{msg:'Na-save ang grado.'});
+  }
+  if(action==='addCase'){
+    var cs=findRoster(db,clean(d.lrn,20)),off=OFFENSES.filter(function(o){return o.id===d.offense})[0],act=clean(d.action,200);
+    if(!cs||!off||!validDate(clean(d.date,10))||!act)return fail('Kumpletuhin ang case.');
+    db.cases.push({id:newId('D'),date:d.date,lrn:cs.lrn,offense:off.id,action:act,status:d.status==='Closed'?'Closed':'Open',notes:clean(d.notes,500)});
+    mark('cases');return done(who,{msg:'Na-save ang case.'});
+  }
+  if(action==='delCase'){
+    var n=db.cases.length;db.cases=db.cases.filter(function(c){return c.id!==d.id});
+    if(db.cases.length===n)return fail('Hindi nahanap ang case.');
+    mark('cases');return done(who,{msg:'Nabura na ang case.'});
+  }
+  return fail('Hindi kilalang aksyon.');
+}
+if(typeof module!=='undefined')module.exports={core:core,seedDb:seedDb,SUBJECTS:SUBJECTS,MAPEH:MAPEH};
+
+</script>
+<script>
+/* ======= Koneksyon sa data ======= */
+/* Ilagay dito ang Web app URL ng Apps Script (nagtatapos sa /exec). Kapag walang laman, DEMO mode ito at sa browser lang naka-save. */
+const CONFIG={API_URL:'',SAFESPACE_URL:'',ATTENDANCE_URL:''}; // ilagay ang link ng dalawang tracker para may button sa dashboard ng adviser
+const DEMO=!CONFIG.API_URL;
+const MONTHS=[['Jun',5],['Jul',6],['Aug',7],['Sep',8],['Oct',9],['Nov',10],['Dec',11],['Jan',0],['Feb',1],['Mar',2]];
+const LKEY='peras_portal_demo_v2';
+const HL=s=>{let h=5381;for(const c of 'peras:'+s)h=((h*33)^c.charCodeAt(0))>>>0;return 'd'+h.toString(36)};
+function localDb(){let d=null;try{d=JSON.parse(localStorage.getItem(LKEY))}catch(e){}if(!d||!d.roster)d=seedDb(HL);return d}
+async function localApi(action,data){
+  const db=localDb(),who=session?{role:session.role,id:session.id}:null;
+  const o=core(db,action,data,(action==='login'||action==='register')?null:who,HL);
+  try{localStorage.setItem(LKEY,JSON.stringify(db))}catch(e){}
+  return Object.assign({},o.res,o.who?{token:'local'}:{});
+}
+async function api(action,data){
+  if(DEMO)return localApi(action,data);
+  const r=await fetch(CONFIG.API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,data,token:session&&session.token})});
+  return r.json();
+}
+let S=null,session=null;try{session=JSON.parse(sessionStorage.getItem('peras_session'))}catch(e){}
+const setSession=v=>{session=v;try{sessionStorage.setItem('peras_session',JSON.stringify(v))}catch(e){}};
+const ui={tab:'home',auth:'login',err:'',msg:'',date:todayISO(),gradeLrn:null,viewLrn:null,draft:null};
+let pending=0,chain=Promise.resolve();
+const busy=()=>{const b=document.getElementById('busy');if(b)b.hidden=!pending};
+/* Sunud-sunod ang mga request para hindi magbanggaan ang pag-save sa Sheet. */
+function act(action,data,onOk){
+  pending++;ui.err='';ui.msg='';busy();
+  const p=chain.then(async()=>{try{
+    const r=await api(action,data||{});
+    if(r.ok){if(r.view)S=Object.assign(S||{},r.view);if(onOk)onOk(r);if(r.msg)ui.msg=r.msg}
+    else if(r.code==='AUTH'&&session){setSession(null);S=null;ui.err='Nag-expire ang session. Mag-log in ulit.'}
+    else ui.err=r.error||'May problema.';
+    return r}catch(e){ui.err='Hindi makakonekta sa server. Subukan ulit.';return{ok:false}}});
+  chain=p;return p.then(r=>{pending--;busy();if(!pending)render();return r});
+}
+
+/* ======= Helpers ======= */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=iso=>iso?new Date(iso+'T00:00:00').toLocaleDateString('fil-PH',{year:'numeric',month:'long',day:'numeric'}):'';
+const fmtS=iso=>new Date(iso+'T00:00:00').toLocaleDateString('fil-PH',{weekday:'short',month:'short',day:'numeric'});
+const stu=lrn=>S.students.find(s=>s.lrn===lrn);
+const initials=n=>n.split(/[ ,]+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+const avatar=(s,cls='')=>s.photo?`<img class="avatar ${cls}" src="${s.photo}" alt="Larawan ni ${esc(s.name)}">`:`<span class="avatar ${cls}" aria-hidden="true">${esc(initials(s.name))}</span>`;
+const bornToday=s=>s.bday&&s.bday.slice(5)===todayISO().slice(5);
+const ageToday=s=>+todayISO().slice(0,4)-+s.bday.slice(0,4);
+const ATILES=[['P','Present'],['A','Absent'],['L','Late (klase)'],['E','Excuse'],['H','Half-day']];
+const attDays=lrn=>(S.attendance&&S.attendance[lrn])||[];
+function attCounts(lrn){const c={P:0,A:0,L:0,E:0,H:0};attDays(lrn).forEach(x=>{if(x.s==='PRESENT')c.P++;else if(x.s==='ABSENT')c.A++;else if(x.s==='HALF-DAY')c.H++;else if(x.s==='EXCUSE')c.E++;c.L+=x.late||0});return c}
+function attList(lrn){return attDays(lrn).slice().sort((a,b)=>b.d.localeCompare(a.d))}
+const bReports=lrn=>(S.safespace&&S.safespace[lrn])||[];
+const stPill=s=>`<span class="pill ${/Sarado|Closed/.test(s)?'good':/Sinusuri|May Aksyon/.test(s)?'warn':'info'}">${esc(s)}</span>`;
+function mapehQ(g,i){const v=MAPEH.map(m=>g[m]&&g[m][i]).filter(x=>x!==''&&x!=null);return v.length===4?Math.round(v.reduce((a,b)=>a+ +b,0)/4):''}
+function rows(lrn){const g=S.grades[lrn]||{};const out=SUBJECTS.map(n=>({n,q:(g[n]||['','','','']).slice()}));
+  out.push({n:'MAPEH',q:[0,1,2,3].map(i=>mapehQ(g,i))});
+  return out.map(r=>{const f=r.q.filter(x=>x!=='').map(Number);const fin=f.length===4?Math.round(f.reduce((a,b)=>a+b,0)/4):'';return{...r,fin,rem:fin===''?'':fin>=75?'Passed':'Failed'}})}
+function genAve(lrn){const f=rows(lrn).map(r=>r.fin).filter(x=>x!=='');return f.length===8?Math.round(f.reduce((a,b)=>a+b,0)/8):''}
+function descriptor(n){return n===''?'':n>=90?'Outstanding':n>=85?'Very Satisfactory':n>=80?'Satisfactory':n>=75?'Fairly Satisfactory':'Did Not Meet Expectations'}
+function monthAtt(lrn){const A=attDays(lrn),keys=[...new Set(A.map(x=>x.d.slice(0,7)))].sort();
+ const ks=keys.length?keys:[((S.meta&&S.meta.attStart)||todayISO()).slice(0,7)];
+ return ks.map(k=>{let days=0,pres=0,abs=0;A.filter(x=>x.d.slice(0,7)===k).forEach(x=>{days++;if(x.s==='ABSENT'||x.s==='EXCUSE')abs++;else if(x.s==='HALF-DAY'){pres+=.5;abs+=.5}else pres++});
+  return{m:new Date(k+'-01T00:00:00').toLocaleDateString('en-PH',{month:'short',year:'2-digit'}),days,pres,abs}})}
+function resize(file,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const z=200,c=document.createElement('canvas');c.width=c.height=z;const x=c.getContext('2d');const m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);cb(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(file)}
+
+/* ======= Auth screens ======= */
+function authView(){
+  const reg=ui.auth==='register';
+  return `<div class="auth"><div class="hero">
+   <svg class="pear" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 14c-6 0-9 5-9 9 0 4-9 8-9 20 0 9 8 15 18 15s18-6 18-15c0-12-9-16-9-20 0-4-3-9-9-9z" fill="#d9e8a0"/><path d="M32 14c0-5 2-9 7-10" stroke="#d9a521" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M36 9c4-3 9-2 12 0-3 4-8 4-12 0z" fill="#d9a521"/></svg>
+   <h1>Grade 9 Peras</h1><p style="font-size:1.15rem;max-width:34ch">Isang lugar para sa grado, attendance, SafeSpace reports at iba pang abiso ng ating section.</p>
+   <p class="small" style="opacity:.9">Protektado ng Data Privacy Act of 2012 (RA 10173). <a href="#" data-act="privacy" style="color:inherit">Basahin ang Privacy Notice</a></p></div>
+   <div class="panel"><div class="tabs" role="group" aria-label="Pumili"><button data-act="auth" data-v="login" aria-pressed="${!reg}">Mag-log in</button><button data-act="auth" data-v="register" aria-pressed="${reg}">Mag-register (Estudyante)</button></div>
+   ${reg?`<form id="regForm"><p class="small muted">Ang LRN at kaarawan mo ang gagamitin para i-verify ka. Aaprubahan pa ng adviser ang account mo bago ka makapag-log in.</p>
+    <div class="row"><div class="field"><label for="r_lrn">LRN</label><input id="r_lrn" inputmode="numeric" required></div><div class="field"><label for="r_bday">Kaarawan</label><input id="r_bday" type="date" required></div></div>
+    <div class="field"><label for="r_name">Buong pangalan (Apelyido, Pangalan, M.I.)</label><input id="r_name" required placeholder="Dela Cruz, Juan A."></div>
+    <div class="row"><div class="field"><label for="r_contact">Contact number mo</label><input id="r_contact" inputmode="tel" required></div><div class="field"><label for="r_parent">Contact number ng magulang</label><input id="r_parent" inputmode="tel" required></div></div>
+    <div class="field"><label for="r_addr">Address</label><textarea id="r_addr" rows="2" required></textarea></div>
+    <div class="row"><div class="field"><label for="r_photo">Profile picture</label><input id="r_photo" type="file" accept="image/*"></div><div class="field"><label for="r_pw">Gumawa ng password (hindi bababa sa 8)</label><input id="r_pw" type="password" minlength="8" required autocomplete="new-password"></div></div>
+    <label class="small" style="display:flex;gap:.5rem;margin-bottom:.8rem"><input type="checkbox" id="r_consent" required style="margin-top:.25rem"><span>Nabasa ko ang <a href="#" data-act="privacy">Privacy Notice</a> at pumapayag ako (at ang aking magulang o tagapag-alaga) na iproseso ang aking datos para sa layunin ng section.</span></label>
+    <div class="err" role="alert">${esc(ui.err)}</div><button class="btn" style="width:100%">Gumawa ng account</button></form>`
+   :`<form id="loginForm"><div class="field"><label for="l_user">LRN (estudyante) o username (adviser)</label><input id="l_user" required autocomplete="username"></div>
+    <div class="field"><label for="l_pw">Password</label><input id="l_pw" type="password" required autocomplete="current-password"></div>
+    <div class="err" role="alert">${esc(ui.err)}</div><div class="err" role="status" style="color:var(--good)">${esc(ui.msg)}</div><button class="btn" style="width:100%">Mag-log in</button>
+    ${DEMO?`<p class="small muted" style="margin-top:1rem"><span class="demo">DEMO</span> Adviser: <b>adviser</b> / <b>peras2026</b>. Estudyante: <b>100000000001</b> / <b>demo12345</b>. Para subukan ang registration: LRN <b>100000000005</b>, kaarawan <b>2010-12-30</b>. Mga halimbawang datos lang ang laman, at sa browser na ito lang naka-save.</p>`:''}</form>`}
+   </div></div>`;
+}
+function privacyModal(){
+  return `<div class="modal-bg" data-act="closeModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="pvt" onclick="event.stopPropagation()">
+  <h3 id="pvt">Privacy Notice (Data Privacy Act of 2012, RA 10173)</h3>
+  <p class="small muted">Ang abisong ito ay para sa section Grade 9 Peras. Dapat itong i-review ng Data Protection Officer ng paaralan bago gamitin nang opisyal.</p>
+  <ul><li><b>Anong datos ang kinokolekta:</b> LRN, pangalan, kaarawan, contact number ng mag-aaral at magulang, address, larawan, grado, attendance, SafeSpace reports at disciplinary records.</li>
+  <li><b>Bakit:</b> para sa pag-uulat ng grado at attendance, kaligtasan ng mga mag-aaral, pag-abiso sa magulang at pagbati sa kaarawan. Walang ibang gamit.</li>
+  <li><b>Sino ang makakakita:</b> ang mismong mag-aaral (sa sariling datos lang), ang class adviser, at ang mga awtorisadong opisyal ng paaralan. Hindi nakikita ng ibang estudyante ang datos mo. Hindi isinisiwalat ang pangalan ng nag-report sa SafeSpace.</li>
+  <li><b>Hindi ibabahagi:</b> hindi ibinebenta, hindi ipinapamigay at hindi gagamitin sa advertising o sa anumang layuning labas sa pag-aaral.</li>
+  <li><b>Gaano katagal:</b> habang nasa section ang mag-aaral at ayon sa patakaran ng DepEd sa pag-iingat ng school records.</li>
+  <li><b>Seguridad:</b> may log-in na kailangan, at ang password ay hindi nakikita ng adviser.</li>
+  <li><b>Karapatan mo (at ng magulang):</b> malaman kung anong datos ang hawak, itama ito, tumutol sa pagproseso, at humiling ng pagbura kung walang legal na dahilan para itago ito. Maaari ding magreklamo sa National Privacy Commission (privacy.gov.ph).</li>
+  <li><b>Kontak:</b> [Pangalan ng Data Protection Officer / Adviser at email o numero ng paaralan]</li></ul>
+  <button class="btn" data-act="closeModal">Naiintindihan ko</button></div></div>`;
+}
+
+/* ======= Shared pieces ======= */
+function shell(items,body){
+  const me=session.role==='student'?stu(session.id):null;
+  return `<div class="shell"><aside class="rail"><div class="brand"><i>P</i>Grade 9 Peras</div>
+   <nav aria-label="Pangunahing menu">${items.map(([k,l])=>`<button data-act="tab" data-v="${k}" ${ui.tab===k?'aria-current="page"':''}>${l}</button>`).join('')}</nav>
+   <div class="who">${me?avatar(me):'<span class="avatar" aria-hidden="true">A</span>'}<div style="min-width:0"><b>${esc(me?me.name:S.adviser.name)}</b><br><button class="btn ghost sm" data-act="logout" style="color:inherit;border-color:rgba(255,255,255,.4);margin-top:.2rem">Mag-log out</button></div></div></aside>
+   <main class="main" id="main">${body}</main></div>`;
+}
+function reportCard(lrn){
+  const s=stu(lrn),r=rows(lrn),ga=genAve(lrn),ma=monthAtt(lrn);
+  const cell=v=>`<td class="c">${v===''?'':v}</td>`;
+  return `<div class="sf9" id="sf9"><div class="hd"><small>Republic of the Philippines</small><small><b>Department of Education</b></small>
+   <h2>REPORT ON LEARNING PROGRESS AND ACHIEVEMENT</h2><small>School Year ${new Date().getFullYear()-(new Date().getMonth()<5?1:0)}–${new Date().getFullYear()+(new Date().getMonth()<5?0:1)}</small></div>
+   <div class="info"><div>Name<span>${esc(s.name)}</span></div><div>LRN<span>${esc(s.lrn)}</span></div><div>Grade &amp; Section<span>Grade 9 – Peras</span></div><div>Birthdate<span>${fmt(s.bday)}</span></div></div>
+   <h3 style="font-size:1rem;margin:.6rem 0 .3rem">REPORT ON LEARNING PROGRESS AND ACHIEVEMENT</h3>
+   <div class="tablewrap"><table><thead><tr><th rowspan="2" style="text-align:left">Learning Areas</th><th colspan="4">Quarter</th><th rowspan="2">Final Grade</th><th rowspan="2">Remarks</th></tr><tr><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead><tbody>
+   ${r.map(x=>`<tr><td>${x.n}</td>${x.q.map(cell).join('')}<td class="c"><b>${x.fin}</b></td><td class="c">${x.rem}</td></tr>${x.n==='MAPEH'?MAPEH.map(m=>{const g=(S.grades[lrn]||{})[m]||['','','',''];return `<tr class="sub"><td>${m}</td>${g.map(cell).join('')}<td></td><td></td></tr>`}).join(''):''}`).join('')}
+   <tr><td colspan="5" style="text-align:right"><b>General Average</b></td><td class="c"><b>${ga}</b></td><td class="c">${ga===''?'':descriptor(ga)}</td></tr></tbody></table></div>
+   <p style="font-size:.8rem;margin:.4rem 0 1rem"><b>Grading scale:</b> Outstanding 90–100 · Very Satisfactory 85–89 · Satisfactory 80–84 · Fairly Satisfactory 75–79 · Did Not Meet Expectations below 75. Passed: 75 pataas.</p>
+   <h3 style="font-size:1rem;margin:.6rem 0 .3rem">REPORT ON ATTENDANCE</h3>
+   <div class="tablewrap"><table><thead><tr><th></th>${ma.map(m=>`<th>${m.m}</th>`).join('')}<th>Total</th></tr></thead><tbody>
+   <tr><td>No. of school days</td>${ma.map(m=>cell(m.days||'')).join('')}${cell(ma.reduce((a,m)=>a+m.days,0))}</tr>
+   <tr><td>No. of days present</td>${ma.map(m=>cell(m.days?m.pres:'')).join('')}${cell(ma.reduce((a,m)=>a+m.pres,0))}</tr>
+   <tr><td>No. of days absent</td>${ma.map(m=>cell(m.days?m.abs:'')).join('')}${cell(ma.reduce((a,m)=>a+m.abs,0))}</tr></tbody></table></div>
+   <div class="sig"><div>Class Adviser</div><div>Principal</div></div></div>
+   <p class="muted small noprint">Awtomatikong kinukuha ang attendance sa Daily Attendance Tracker. Ang kalahating araw (half-day) ay binibilang na 0.5 present at 0.5 absent, at ang excused ay binibilang na absent sa form na ito.</p>`;
+}
+function attendanceBlock(lrn){
+  const c=attCounts(lrn),l=attList(lrn);
+  return `<div class="grid tiles">${ATILES.map(([k,t])=>`<div class="tile ${k}"><span class="small muted">${t}</span><b>${c[k]}</b></div>`).join('')}</div>
+  <div class="card"><h3>Talaan ayon sa petsa</h3><p class="muted small">Galing sa Daily Attendance Tracker ng adviser. Ang "Late" ay bilang ng mga klaseng pinasukan nang huli.</p><div class="tablewrap" style="max-height:340px;overflow-y:auto"><table><thead><tr><th>Petsa</th><th>Resulta</th><th>Late</th></tr></thead><tbody>
+  ${l.map(x=>`<tr><td>${fmtS(x.d)}</td><td><span class="pill ${x.s==='PRESENT'?'good':x.s==='ABSENT'?'bad':x.s==='EXCUSE'?'info':'warn'}">${esc(x.s)}</span></td><td>${x.late?x.late+' klase':''}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">Wala pang naitalang attendance.</td></tr>'}</tbody></table></div></div>`;
+}
+function safespaceBlock(lrn,staff){
+  const rs=bReports(lrn);
+  return `<div class="card"><h3>SafeSpace: Bullying reports</h3>
+  <p style="margin:.4rem 0"><b>Bilang ng beses na naireport ng mga kaklase:</b> <span class="pill ${rs.length>=3?'bad':rs.length?'warn':'good'}" style="font-size:1rem">${rs.length}</span></p>
+  <div class="tablewrap"><table><thead><tr><th>Petsa ng report</th><th>Uri</th><th>Status</th>${staff?'<th>Reference</th>':''}</tr></thead><tbody>
+  ${rs.map((r,i)=>`<tr><td>${fmt(r.date)} <span class="muted small">(ika-${i+1})</span></td><td>${esc(r.types)}</td><td>${stPill(r.status)}</td>${staff?`<td class="small">${esc(r.id)}</td>`:''}</tr>`).join('')||`<tr><td colspan="${staff?4:3}" class="muted">Walang report.</td></tr>`}</tbody></table></div>
+  <p class="muted small">${staff?'Binabasa mula sa SafeSpace. Doon makikita ang buong detalye at doon binabago ang status.':'Hindi ipinapakita kung sino ang nag-report o ang mga detalye. Kung kailangan mo ng kausap, lapitan ang iyong adviser o guidance counselor.'}</p></div>`;
+}
+function casesBlock(lrn,staff){
+  const cs=S.cases.filter(c=>c.lrn===lrn).sort((a,b)=>b.date.localeCompare(a.date));
+  const cnt={};const ord=S.cases.filter(c=>c.lrn===lrn).sort((a,b)=>a.date.localeCompare(b.date)).reduce((m,c)=>{cnt[c.offense]=(cnt[c.offense]||0)+1;m[c.id]=cnt[c.offense];return m},{});
+  return `<div class="card"><h3>Disciplinary cases</h3><div class="tablewrap" style="margin-top:.5rem"><table><thead><tr><th>Petsa</th><th>Paglabag</th><th>Antas</th><th>Aksyon</th><th>Status</th>${staff?'<th></th>':''}</tr></thead><tbody>
+  ${cs.map(c=>{const o=OFFENSES.find(x=>x.id===c.offense)||{name:c.offense,level:''};return `<tr><td>${fmt(c.date)}</td><td>${esc(o.name)} <span class="muted small">(ika-${ord[c.id]} beses)</span>${c.notes?`<br><span class="muted small">${esc(c.notes)}</span>`:''}</td><td><span class="pill ${o.level==='Major'?'bad':'warn'}">${o.level}</span></td><td>${esc(c.action)}</td><td>${stPill(c.status)}</td>${staff?`<td><button class="btn ghost sm" data-act="delcase" data-id="${c.id}">Burahin</button></td>`:''}</tr>`}).join('')||`<tr><td colspan="${staff?6:5}" class="muted">Walang disciplinary case.</td></tr>`}</tbody></table></div></div>`;
+}
+function rulesBlock(){
+  return `<div class="card"><h3>Patakaran ng paaralan</h3><p class="small muted"><span class="demo">DRAFT</span> Placeholder pa ito. Papalitan ng opisyal na Student Handbook / Disciplinary Code kapag naidagdag na.</p>
+  <div class="tablewrap"><table><thead><tr><th>Paglabag</th><th>Antas</th><th>1st offense</th><th>2nd offense</th><th>3rd offense</th></tr></thead><tbody>
+  ${OFFENSES.map(o=>`<tr><td>${o.name}</td><td><span class="pill ${o.level==='Major'?'bad':'warn'}">${o.level}</span></td>${o.sanc.map(s=>`<td>${s}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+}
+function profileCard(s,editable){
+  return `<div class="card" style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center">${avatar(s,'lg')}<div style="min-width:0"><h3>${esc(s.name)}</h3><p class="muted small" style="margin:.2rem 0">LRN ${esc(s.lrn)} · ${fmt(s.bday)} (${ageToday(s)} taong gulang)</p>
+  <p class="small" style="margin:.2rem 0">Contact: ${esc(s.contact)||'—'} · Magulang: ${esc(s.parent)||'—'}</p><p class="small" style="margin:.2rem 0">Address: ${esc(s.address)||'—'}</p>${s.registered?'':'<span class="pill warn">Hindi pa nakaka-register</span>'}</div></div>`;
+}
+
+/* ======= Student views ======= */
+function studentView(){
+  const s=stu(session.id);
+  const items=[['home','Home'],['att','Attendance'],['report','Report card'],['safe','SafeSpace'],['disc','Disciplinary'],['rules','Patakaran'],['profile','Profile']];
+  let b='';
+  if(ui.tab==='home'){
+    const c=attCounts(s.lrn),br=bReports(s.lrn),cs=S.cases.filter(x=>x.lrn===s.lrn);
+    b=`<section><h2>Kumusta, ${esc(s.name.split(',')[1]?.trim().split(' ')[0]||s.name)}!</h2>
+    ${bornToday(s)?`<div class="banner" role="status"><span style="font-size:2rem" aria-hidden="true">🎂</span><div>Maligayang kaarawan, ${esc(s.name.split(',')[1]?.trim()||s.name)}! ${ageToday(s)} taon ka na ngayon. Binabati ka ng buong Grade 9 Peras at ng iyong adviser.</div></div>`:''}
+    <div class="grid tiles">${ATILES.map(([k,t])=>`<div class="tile ${k}"><span class="small muted">${t}</span><b>${c[k]}</b></div>`).join('')}</div>
+    <div class="grid g2"><div class="card"><h3>General average</h3><p style="font:700 2.2rem var(--font-display);margin:.3rem 0">${genAve(s.lrn)||'—'}</p><p class="muted small">${genAve(s.lrn)?descriptor(genAve(s.lrn)):'Lalabas kapag kumpleto na ang apat na quarter.'}</p><button class="btn ghost sm" data-act="tab" data-v="report">Buksan ang report card</button></div>
+    <div class="card"><h3>Mga abiso</h3><p>SafeSpace: ${br.length?`<b>${br.length}</b> report na may kaugnayan sa iyo`:'walang report'}</p><p>Disciplinary: ${cs.length?`<b>${cs.length}</b> case`:'walang case'}</p></div></div></section>`;
+  }
+  if(ui.tab==='att')b=`<section><h2>Daily attendance</h2>${attendanceBlock(s.lrn)}</section>`;
+  if(ui.tab==='report')b=`<section><div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap" class="noprint"><h2>Learner's performance report</h2><button class="btn ghost" data-act="print">I-print</button></div>${reportCard(s.lrn)}</section>`;
+  if(ui.tab==='safe')b=`<section><h2>SafeSpace</h2>${safespaceBlock(s.lrn,false)}</section>`;
+  if(ui.tab==='disc')b=`<section><h2>Disciplinary records</h2>${casesBlock(s.lrn,false)}</section>`;
+  if(ui.tab==='rules')b=`<section><h2>Patakaran</h2>${rulesBlock()}</section>`;
+  if(ui.tab==='profile')b=`<section><h2>Profile ko</h2>${profileCard(s)}<form class="card" id="profForm"><h3 style="margin-bottom:.7rem">Palitan ang detalye</h3>
+    <div class="row"><div class="field"><label for="p_contact">Contact number</label><input id="p_contact" value="${esc(s.contact)}"></div><div class="field"><label for="p_parent">Contact ng magulang</label><input id="p_parent" value="${esc(s.parent)}"></div></div>
+    <div class="field"><label for="p_addr">Address</label><textarea id="p_addr" rows="2">${esc(s.address)}</textarea></div>
+    <div class="field"><label for="p_photo">Bagong larawan</label><input id="p_photo" type="file" accept="image/*"></div>
+    <p class="muted small">Ang LRN, pangalan at kaarawan ay ang adviser lang ang makakapagbago. <a href="#" data-act="privacy">Privacy Notice</a></p>
+    <button class="btn">I-save</button></form></section>`;
+  return shell(items,b);
+}
+
+/* ======= Adviser views ======= */
+function adviserView(){
+  const items=[['home','Home'],['roster','Mga estudyante'],['reg','Registrations'],['att','Attendance'],['safe','SafeSpace'],['disc','Disciplinary'],['grades','Grado'],['rules','Patakaran'],['data','Data']];
+  const sel=(id,val)=>`<select id="${id}">${S.students.map(s=>`<option value="${s.lrn}" ${s.lrn===val?'selected':''}>${esc(s.name)}</option>`).join('')}</select>`;
+  let b='';
+  if(ui.tab==='home'){
+    const bd=S.students.filter(bornToday),reg=S.students.filter(s=>s.registered).length;
+    const open=Object.values(S.safespace||{}).flat().filter(r=>r.status!=='Sarado').length;
+    const flagged=S.students.map(s=>({s,n:bReports(s.lrn).length})).filter(x=>x.n>1);
+    const days=(S.meta&&S.meta.attDays)||0;
+    b=`<section><h2>Dashboard ng adviser</h2>
+    ${bd.map(s=>`<div class="banner" role="status"><span style="font-size:2rem" aria-hidden="true">🎂</span><div>Birthday ngayon ni ${esc(s.name)} (${ageToday(s)} taong gulang). Batiin siya!</div></div>`).join('')}
+    ${(S.pending||[]).length?`<div class="card" style="border-left:5px solid var(--brand)"><b>${S.pending.length}</b> na registration ang naghihintay ng approval. <button class="btn sm" data-act="tab" data-v="reg">Buksan</button></div>`:''}
+    <div class="grid tiles"><div class="tile"><span class="small muted">Estudyante</span><b>${S.students.length}</b></div><div class="tile"><span class="small muted">Naka-register</span><b>${reg}</b></div><div class="tile L"><span class="small muted">Bukas na SafeSpace</span><b>${open}</b></div><div class="tile A"><span class="small muted">Disciplinary cases</span><b>${S.cases.length}</b></div></div>
+    <div class="grid g2"><div class="card"><h3>Attendance</h3><p class="muted small">${days} araw ang naitala sa Daily Attendance Tracker.</p><button class="btn ghost sm" data-act="tab" data-v="att">Tingnan ang buod</button></div>
+    <div class="card"><h3>Dapat bantayan</h3>${flagged.map(x=>`<p style="margin:.3rem 0">${esc(x.s.name)}: naireport nang <b>${x.n}</b> beses sa SafeSpace</p>`).join('')||'<p class="muted">Walang paulit-ulit na report.</p>'}</div></div></section>`;
+  }
+  if(ui.tab==='reg'){
+    b=`<section><h2>Registrations</h2><div class="card"><p class="small muted">Bago mag-approve, tiyaking ang estudyante mismo ang nag-request. Pula ang babala kapag hindi mukhang tugma sa masterlist ang pangalang tinype.</p>
+    ${(S.pending||[]).map(p=>`<div class="card" style="margin:.7rem 0"><b>${esc(p.name)}</b> <span class="muted small">LRN ${esc(p.lrn)}</span><br><span class="small" ${p.nameMatch?'':'style="color:var(--bad);font-weight:700"'}>Pangalang tinype: ${esc(p.submittedName)||'—'}${p.nameMatch?'':' ⚠ Hindi mukhang tugma sa masterlist. Kumpirmahin muna.'}</span><div style="display:flex;gap:.5rem;margin-top:.6rem"><button class="btn sm" data-act="approve" data-id="${p.lrn}">Approve</button><button class="btn danger sm" data-act="reject" data-id="${p.lrn}">Reject</button></div></div>`).join('')||'<p class="muted">Walang naghihintay na registration.</p>'}</div></section>`;
+  }
+  if(ui.tab==='roster'){
+    b=`<section><h2>Mga estudyante</h2><p class="muted small">Idinadagdag ang estudyante sa Students sheet ng SafeSpace (Grade 9, PERAS, Active = TRUE). Lilitaw sila rito pagkatapos.</p>
+    <div class="grid g2">${S.students.map(s=>`<div class="card" style="display:flex;gap:.8rem">${avatar(s)}<div style="min-width:0;flex:1"><b>${esc(s.name)}</b> ${bornToday(s)?'🎂':''}<br><span class="muted small">LRN ${esc(s.lrn)} · ${fmt(s.bday)}</span><br><span class="small">Contact: ${esc(s.contact)||'—'}<br>Magulang: ${esc(s.parent)||'—'}<br>Address: ${esc(s.address)||'—'}</span><br>${s.status==='Approved'?'<span class="pill good">Registered</span>':s.status==='Pending'?'<span class="pill warn">Hinihintay ang approval</span>':s.status==='Rejected'?'<span class="pill bad">Na-reject</span>':'<span class="pill">Hindi pa nag-register</span>'}
+    <div style="display:flex;gap:.4rem;margin-top:.5rem;flex-wrap:wrap"><button class="btn ghost sm" data-act="viewStu" data-id="${s.lrn}">Buksan ang record</button>${s.status?`<button class="btn ghost sm" data-act="resetReg" data-id="${s.lrn}">I-reset ang account</button>`:''}</div></div></div>`).join('')}</div></section>`;
+  }
+  if(ui.tab==='view'){
+    const s=stu(ui.viewLrn);
+    b=`<section><button class="btn ghost sm" data-act="tab" data-v="roster" style="align-self:flex-start">← Bumalik</button>${profileCard(s)}<h3>Attendance</h3>${attendanceBlock(s.lrn)}${safespaceBlock(s.lrn,true)}${casesBlock(s.lrn,true)}<h3>Report card</h3>${reportCard(s.lrn)}</section>`;
+  }
+  if(ui.tab==='att'){
+    b=`<section><div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center"><h2>Attendance ng klase</h2>${CONFIG.ATTENDANCE_URL?`<a class="btn" href="${esc(CONFIG.ATTENDANCE_URL)}" target="_blank" rel="noopener">Buksan ang Daily Attendance Tracker</a>`:''}</div>
+    <div class="card"><p class="muted small">Binabasa lang dito ang attendance. Sa Daily Attendance Tracker ito ine-encode. ${(S.meta&&S.meta.attDays)||0} araw na ang naitala. Ang Late ay bilang ng mga klaseng pinasukan nang huli.</p><div class="tablewrap"><table><thead><tr><th>Estudyante</th>${ATILES.map(([k,t])=>`<th>${t}</th>`).join('')}</tr></thead><tbody>${S.students.map(s=>{const c=attCounts(s.lrn);return `<tr><td>${esc(s.name)}</td>${ATILES.map(([k])=>`<td>${c[k]}</td>`).join('')}</tr>`}).join('')}</tbody></table></div></div></section>`;
+  }
+  if(ui.tab==='safe'){
+    const all=S.students.map(s=>({s,r:bReports(s.lrn)})).filter(x=>x.r.length).sort((x,y)=>y.r.length-x.r.length);
+    b=`<section><div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;align-items:center"><h2>SafeSpace: Bullying reports</h2>${CONFIG.SAFESPACE_URL?`<a class="btn" href="${esc(CONFIG.SAFESPACE_URL)}" target="_blank" rel="noopener">Buksan ang SafeSpace</a>`:''}</div>
+    <div class="card"><p class="muted small">Binabasa mula sa SafeSpace. Doon makikita ang buong detalye at doon binabago ang status ng report. Ang bilang ay ang dami ng beses na nabanggit ang estudyante sa mga report ng kaklase. Indikasyon lang ito para sa pagbabantay, hindi hatol.</p><div class="tablewrap"><table><thead><tr><th>Estudyante</th><th>Beses na naireport</th><th>Bukas pa</th><th>Huling status</th><th></th></tr></thead><tbody>
+    ${all.map(({s,r})=>`<tr><td>${esc(s.name)}</td><td><span class="pill ${r.length>=3?'bad':'warn'}">${r.length}</span></td><td>${r.filter(x=>x.status!=='Sarado').length}</td><td>${stPill(r[r.length-1].status)}</td><td><button class="btn ghost sm" data-act="viewStu" data-id="${s.lrn}">Buksan</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted">Walang report.</td></tr>'}</tbody></table></div></div></section>`;
+  }
+  if(ui.tab==='disc'){
+    b=`<section><h2>Disciplinary cases</h2><form class="card" id="addCase"><h3 style="margin-bottom:.6rem">Magdagdag ng case</h3><div class="row"><div class="field"><label for="c_lrn">Estudyante</label>${sel('c_lrn')}</div><div class="field"><label for="c_off">Paglabag</label><select id="c_off">${OFFENSES.map(o=>`<option value="${o.id}">${o.name} (${o.level})</option>`).join('')}</select></div><div class="field"><label for="c_date">Petsa</label><input id="c_date" type="date" value="${todayISO()}"></div></div>
+    <div class="row"><div class="field"><label for="c_act">Aksyon</label><input id="c_act" placeholder="Hal. Verbal warning" required></div><div class="field"><label for="c_stat">Status</label><select id="c_stat"><option>Open</option><option>Closed</option></select></div></div><div class="field"><label for="c_notes">Tala</label><input id="c_notes"></div><button class="btn">I-save ang case</button></form>
+    <div class="card"><div class="tablewrap"><table><thead><tr><th>Petsa</th><th>Estudyante</th><th>Paglabag</th><th>Aksyon</th><th>Status</th></tr></thead><tbody>${S.cases.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(c=>{const o=OFFENSES.find(x=>x.id===c.offense);return `<tr><td>${fmt(c.date)}</td><td>${esc(stu(c.lrn).name)}</td><td>${o?o.name:c.offense}</td><td>${esc(c.action)}</td><td>${stPill(c.status)}</td></tr>`}).join('')||'<tr><td colspan="5" class="muted">Wala pang case.</td></tr>'}</tbody></table></div></div></section>`;
+  }
+  if(ui.tab==='grades'){
+    const g=ui.gradeLrn||S.students[0].lrn;const G=S.grades[g]||{};
+    b=`<section><h2>Grado (Learner's performance report)</h2><div class="card"><div class="field" style="max-width:380px"><label for="g_lrn">Estudyante</label>${sel('g_lrn',g)}</div><p class="muted small">Ilagay ang grado kada quarter (60–100), tapos pindutin ang I-save. Awtomatiko ang final grade, general average at MAPEH. I-save muna bago lumipat ng estudyante.</p>
+    <div class="tablewrap"><table><thead><tr><th>Learning area</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th></tr></thead><tbody>${[...SUBJECTS,...MAPEH].map(sub=>`<tr><td>${sub}</td>${[0,1,2,3].map(i=>`<td><input type="number" min="60" max="100" style="width:4.5rem;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:.3rem" data-act="grade" data-sub="${sub}" data-q="${i}" value="${(G[sub]||[])[i]??''}" aria-label="${sub} quarter ${i+1}"></td>`).join('')}</tr>`).join('')}</tbody></table></div><div style="display:flex;gap:.7rem;align-items:center;margin-top:.8rem;flex-wrap:wrap"><button class="btn" data-act="saveGrades" type="button">I-save ang grado</button><span class="small muted" id="gmsg"></span></div></div>${reportCard(g)}</section>`;
+  }
+  if(ui.tab==='rules')b=`<section><h2>Patakaran</h2>${rulesBlock()}</section>`;
+  if(ui.tab==='data')b=`<section><h2>Data</h2><div class="card"><p>${DEMO?'DEMO mode ito: ang datos ay naka-save sa browser na ito lang. Ilagay ang Web app URL ng Apps Script sa <code>CONFIG.API_URL</code> sa index.html para magamit ang tunay na Google Sheet.':'Ang accounts, profile, grado at disciplinary cases ay naka-save sa Google Sheet ng portal. Ang attendance at SafeSpace ay binabasa mula sa dalawang tracker mo, at doon pa rin ine-encode at ina-update ang mga ito.'}</p><p class="muted small">Ang listahan ng estudyante (LRN, pangalan, kaarawan) ay galing sa Students sheet ng SafeSpace.</p>${DEMO?'<button class="btn danger" data-act="demoReset">Ibalik sa halimbawang datos</button>':''}</div></section>`;
+  return shell(items,b);
+}
+
+/* ======= Render + events ======= */
+const $=id=>document.getElementById(id);
+function render(){
+  const app=$('app');
+  if(!session)app.innerHTML=authView();
+  else if(!S)app.innerHTML='<p style="padding:2rem;font-weight:600">Naglo-load ang datos…</p>';
+  else app.innerHTML=session.role==='student'?studentView():adviserView();
+  const m=session?(ui.err||ui.msg):'';const t=$('toast');t.textContent=m;t.hidden=!m;t.className='toast'+(ui.err?' bad':'');
+}
+function go(tab){ui.tab=tab;ui.err='';ui.msg='';render();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
+  if(a==='grade')return;
+  if(a==='privacy'){e.preventDefault();$('modal').innerHTML=privacyModal();return}
+  if(a==='closeModal'){$('modal').innerHTML='';return}
+  if(a==='auth'){ui.auth=t.dataset.v;ui.err='';ui.msg='';render();return}
+  if(a==='tab')return go(t.dataset.v);
+  if(a==='logout'){setSession(null);S=null;ui.tab='home';ui.err='';ui.msg='';render();return}
+  if(a==='print'){try{window.print()}catch(x){}return}
+  if(a==='viewStu'){ui.viewLrn=t.dataset.id;return go('view')}
+  if(a==='resetReg'||a==='approve'||a==='reject'){act(a,{lrn:t.dataset.id});return}
+  if(a==='delcase'){act('delCase',{id:t.dataset.id});return}
+  if(a==='saveGrades'){const g=ui.gradeLrn||S.students[0].lrn;act('setGrades',{lrn:g,grades:S.grades[g]||{}});return}
+  if(a==='demoReset'){try{localStorage.removeItem(LKEY)}catch(x){}setSession(null);S=null;render();return}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='g_lrn'){ui.gradeLrn=t.value;render();return}
+  if(t.dataset&&t.dataset.act==='grade'){const g=ui.gradeLrn||S.students[0].lrn;S.grades[g]=S.grades[g]||{};const arr=S.grades[g][t.dataset.sub]=S.grades[g][t.dataset.sub]||['','','',''];
+    arr[+t.dataset.q]=t.value===''?'':Math.max(60,Math.min(100,Math.round(+t.value)));const m=$('gmsg');if(m)m.textContent='May hindi pa na-save na pagbabago.'}
+});
+const photoOf=f=>f?new Promise(r=>resize(f,r)):Promise.resolve('');
+const loginOk=r=>{setSession({token:r.token,role:r.who.role,id:r.who.id});ui.tab='home';act('state',{})};
+document.addEventListener('submit',async e=>{
+  e.preventDefault();const id=e.target.id;
+  const v=x=>$(x).value.trim();
+  if(id==='loginForm')act('login',{user:v('l_user'),pw:$('l_pw').value},loginOk);
+  if(id==='regForm'){
+    const photo=await photoOf($('r_photo').files[0]);
+    act('register',{lrn:v('r_lrn'),name:v('r_name'),bday:$('r_bday').value,contact:v('r_contact'),parent:v('r_parent'),address:v('r_addr'),pw:$('r_pw').value,consent:$('r_consent').checked,photo},()=>{ui.auth='login'});
+  }
+  if(id==='profForm'){const photo=await photoOf($('p_photo').files[0]);act('updateProfile',{contact:v('p_contact'),parent:v('p_parent'),address:v('p_addr'),photo})}
+  if(id==='addCase')act('addCase',{lrn:$('c_lrn').value,offense:$('c_off').value,date:$('c_date').value,action:v('c_act'),status:$('c_stat').value,notes:v('c_notes')});
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').innerHTML=''});
+if(session&&!DEMO&&!session.token)setSession(null);
+render();
+if(session)act('state',{});
+</script>
+</body>
+</html>
