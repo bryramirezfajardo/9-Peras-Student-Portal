@@ -66,7 +66,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
 th,td{padding:.5rem .6rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
 .avatar{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--soft);display:inline-grid;place-items:center;font:700 1rem var(--font-display);color:var(--brand);flex:none;overflow:hidden}
-.avatar.lg{width:96px;height:96px;font-size:2rem}
+.avatar.big{width:96px;height:96px;min-height:0;padding:0;font-size:2rem}
 .banner{border-radius:12px;padding:1rem 1.2rem;background:linear-gradient(100deg,var(--accent),#f0cf6a);color:#2b2000;font-weight:600;display:flex;gap:.75rem;align-items:center;margin-bottom:1rem}
 .err{color:var(--bad);font-weight:600;min-height:1.3em}
 .toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.6rem 1.1rem;border-radius:99px;font-weight:600;z-index:60;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.25)}
@@ -528,7 +528,7 @@ function rulesBlock(){
   ${OFFENSES.map(o=>`<tr><td>${o.name}</td><td><span class="pill ${o.level==='Major'?'bad':'warn'}">${o.level}</span></td>${o.sanc.map(s=>`<td>${s}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
 }
 function profileCard(s,editable){
-  return `<div class="card" style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center">${avatar(s,'lg')}<div style="min-width:0"><h3>${esc(s.name)}</h3><p class="muted small" style="margin:.2rem 0">LRN ${esc(s.lrn)} · ${fmt(s.bday)} (${ageToday(s)} taong gulang)</p>
+  return `<div class="card" style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center">${avatar(s,'big')}<div style="min-width:0"><h3>${esc(s.name)}</h3><p class="muted small" style="margin:.2rem 0">LRN ${esc(s.lrn)} · ${fmt(s.bday)} (${ageToday(s)} taong gulang)</p>
   <p class="small" style="margin:.2rem 0">Contact: ${esc(s.contact)||'—'} · Magulang: ${esc(s.parent)||'—'}</p><p class="small" style="margin:.2rem 0">Address: ${esc(s.address)||'—'}</p>${s.registered?'':'<span class="pill warn">Hindi pa nakaka-register</span>'}</div></div>`;
 }
 
