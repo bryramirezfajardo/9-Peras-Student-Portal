@@ -79,8 +79,8 @@ th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mut
 .lg h1{font-size:clamp(2.8rem,6.5vw,4.6rem)}
 .lg-sub{font:600 clamp(1.3rem,3vw,2rem) var(--font-display);margin:.2rem 0 1rem}
 .lg-text{max-width:44ch;opacity:.92}
-.lg-card{max-width:480px;width:100%;margin:auto;padding:6rem 2rem 2rem;border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.25);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 20px 60px rgba(0,0,0,.35);color-scheme:dark;position:relative}
-.lg-ava{position:absolute;top:1.3rem;left:50%;transform:translateX(-50%);width:84px;height:84px;border-radius:50%;background:linear-gradient(145deg,#5fae6e,#d9a521);display:grid;place-items:center;box-shadow:0 0 30px rgba(217,165,33,.35)}
+.lg-card{max-width:480px;width:100%;margin:auto;padding:2rem;border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.25);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 20px 60px rgba(0,0,0,.35);color-scheme:dark;position:relative}
+.lg-ava{width:84px;height:84px;border-radius:50%;background:linear-gradient(145deg,#5fae6e,#d9a521);display:grid;place-items:center;box-shadow:0 0 30px rgba(217,165,33,.35);margin:0 auto 1.2rem}
 .lg-card .tabs{justify-content:center}
 .lg-card .tabs button{color:#fff;border-color:rgba(255,255,255,.45)}
 .lg-card .tabs button[aria-pressed="true"]{background:#fff;color:#1f4d2c;border-color:#fff}
@@ -389,7 +389,7 @@ function authView(){
    <div><h1>Welcome</h1><div class="lg-sub">to the Grade 9 Peras Student Portal</div>
    <p class="lg-text">View your grades, attendance, and school notices in one place. Protected by the Data Privacy Act of 2012 (RA 10173). <a href="#" data-act="privacy" style="color:inherit">Read the Privacy Notice</a></p></div>
    <div class="lg-card"><div class="lg-ava"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></div>
-   <div class="tabs" role="group" aria-label="Choose"><button data-act="auth" data-v="login" aria-pressed="${!reg}">Log in</button><button data-act="auth" data-v="register" aria-pressed="${reg}">Register (Student)</button></div>
+   <div class="tabs" role="group" aria-label="Choose"><button data-act="auth" data-v="login" aria-pressed="${!reg}">Log in</button><button data-act="auth" data-v="register" aria-pressed="${reg}">Register</button></div>
    ${reg?`<form id="regForm"><p class="small muted">Your LRN and birthdate are used to verify you. The adviser must approve your account before you can log in.</p>
     <div class="row"><div class="field"><label for="r_lrn">LRN</label><input id="r_lrn" inputmode="numeric" required></div><div class="field"><label for="r_bday">Birthdate</label><input id="r_bday" type="date" required></div></div>
     <div class="field"><label for="r_name">Full name (Last name, First name, M.I.)</label><input id="r_name" required placeholder="Dela Cruz, Juan A."></div>
@@ -400,7 +400,6 @@ function authView(){
     <div class="err" role="alert">${esc(ui.err)}</div><button class="btn">Create account</button></form>`
    :`<form id="loginForm"><div class="field"><label for="l_user">LRN or username</label><input id="l_user" required autocomplete="username" placeholder="Learner Reference Number"></div>
     <div class="field"><label for="l_pw">Password</label><input id="l_pw" type="password" required autocomplete="current-password" placeholder="Password"></div>
-    <p class="small muted" style="margin:-.2rem 0 .8rem">Students: use your Learner Reference Number (LRN). Adviser: use "adviser".</p>
     <div class="err" role="alert">${esc(ui.err)}</div><div class="err" role="status" style="color:#b8f0c4">${esc(ui.msg)}</div><button class="btn">Log in</button>
     ${DEMO?`<p class="small muted" style="margin-top:1rem"><span class="demo">DEMO</span> Adviser: <b>adviser</b> / <b>peras2026</b>. Student: <b>100000000001</b> / <b>demo12345</b>.</p>`:''}</form>`}
    </div><div class="lg-orb" aria-hidden="true"></div>
