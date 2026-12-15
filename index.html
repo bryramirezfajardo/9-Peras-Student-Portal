@@ -72,6 +72,28 @@ th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mut
 .toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.6rem 1.1rem;border-radius:99px;font-weight:600;z-index:60;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.25)}
 .toast.bad{background:var(--bad);color:#fff}
 .demo{font-size:.78rem;border:1px dashed var(--warn);color:var(--warn);border-radius:6px;padding:.1rem .45rem;display:inline-block}
+.lg{min-height:100vh;position:relative;overflow:hidden;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:2rem;padding:5rem clamp(1.2rem,5vw,4rem) 8rem;color:#fff;background:radial-gradient(60% 50% at 12% 18%,rgba(95,174,110,.35),transparent 70%),radial-gradient(45% 45% at 88% 25%,rgba(217,165,33,.22),transparent 70%),linear-gradient(135deg,#0f2a18 0%,#1f4d2c 45%,#2f6b3a 100%)}
+.lg>*{position:relative;z-index:2}
+.lg-brand{position:absolute!important;top:1.4rem;left:clamp(1.2rem,5vw,4rem);font:800 1.15rem var(--font-display);display:flex;gap:.6rem;align-items:center}
+.lg-brand i{font-style:normal;background:var(--accent);color:#2b2000;border-radius:50%;width:34px;height:34px;display:grid;place-items:center}
+.lg h1{font-size:clamp(2.8rem,6.5vw,4.6rem)}
+.lg-sub{font:600 clamp(1.3rem,3vw,2rem) var(--font-display);margin:.2rem 0 1rem}
+.lg-text{max-width:44ch;opacity:.92}
+.lg-card{max-width:480px;width:100%;margin:auto;padding:6rem 2rem 2rem;border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.25);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 20px 60px rgba(0,0,0,.35);color-scheme:dark;position:relative}
+.lg-ava{position:absolute;top:1.3rem;left:50%;transform:translateX(-50%);width:84px;height:84px;border-radius:50%;background:linear-gradient(145deg,#5fae6e,#d9a521);display:grid;place-items:center;box-shadow:0 0 30px rgba(217,165,33,.35)}
+.lg-card .tabs{justify-content:center}
+.lg-card .tabs button{color:#fff;border-color:rgba(255,255,255,.45)}
+.lg-card .tabs button[aria-pressed="true"]{background:#fff;color:#1f4d2c;border-color:#fff}
+.lg-card .field label{color:#fff}
+.lg-card .field input,.lg-card .field textarea{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.55);border-radius:14px;color:#fff;padding:.7rem 1rem}
+.lg-card .field input::placeholder,.lg-card .field textarea::placeholder{color:rgba(255,255,255,.55)}
+.lg-card a{color:#f0cf6a}
+.lg-card .muted{color:rgba(255,255,255,.75)}
+.lg-card .err{color:#ffb4ac}
+.lg-card .btn{width:100%;border-radius:12px;background:linear-gradient(90deg,#d9a521,#f0cf6a);color:#2b2000;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 0 24px rgba(217,165,33,.35)}
+.lg-wave{position:absolute!important;left:0;right:0;bottom:0;height:34vh;z-index:1!important;pointer-events:none}
+.lg-orb{position:absolute!important;left:12%;bottom:18vh;width:110px;height:110px;border-radius:50%;background:rgba(240,207,106,.25);z-index:1!important}
+@media (max-width:860px){.lg{grid-template-columns:1fr;padding-top:5rem}.lg-orb{display:none}}
 </style>
 </head>
 <body>
@@ -363,24 +385,26 @@ function resize(file,cb){const r=new FileReader();r.onload=()=>{const im=new Ima
 /* ======= Auth screens ======= */
 function authView(){
   const reg=ui.auth==='register';
-  return `<div class="auth"><div class="hero">
-   <svg class="pear" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 14c-6 0-9 5-9 9 0 4-9 8-9 20 0 9 8 15 18 15s18-6 18-15c0-12-9-16-9-20 0-4-3-9-9-9z" fill="#d9e8a0"/><path d="M32 14c0-5 2-9 7-10" stroke="#d9a521" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M36 9c4-3 9-2 12 0-3 4-8 4-12 0z" fill="#d9a521"/></svg>
-   <h1>Grade 9 Peras</h1><p style="font-size:1.15rem;max-width:34ch">Isang lugar para sa grado, attendance, SafeSpace reports at iba pang abiso ng ating section.</p>
-   <p class="small" style="opacity:.9">Protektado ng Data Privacy Act of 2012 (RA 10173). <a href="#" data-act="privacy" style="color:inherit">Basahin ang Privacy Notice</a></p></div>
-   <div class="panel"><div class="tabs" role="group" aria-label="Pumili"><button data-act="auth" data-v="login" aria-pressed="${!reg}">Mag-log in</button><button data-act="auth" data-v="register" aria-pressed="${reg}">Mag-register (Estudyante)</button></div>
-   ${reg?`<form id="regForm"><p class="small muted">Ang LRN at kaarawan mo ang gagamitin para i-verify ka. Aaprubahan pa ng adviser ang account mo bago ka makapag-log in.</p>
-    <div class="row"><div class="field"><label for="r_lrn">LRN</label><input id="r_lrn" inputmode="numeric" required></div><div class="field"><label for="r_bday">Kaarawan</label><input id="r_bday" type="date" required></div></div>
-    <div class="field"><label for="r_name">Buong pangalan (Apelyido, Pangalan, M.I.)</label><input id="r_name" required placeholder="Dela Cruz, Juan A."></div>
-    <div class="row"><div class="field"><label for="r_contact">Contact number mo</label><input id="r_contact" inputmode="tel" required></div><div class="field"><label for="r_parent">Contact number ng magulang</label><input id="r_parent" inputmode="tel" required></div></div>
+  return `<div class="lg"><div class="lg-brand"><i>P</i>Grade 9 Peras</div>
+   <div><h1>Welcome</h1><div class="lg-sub">to the Grade 9 Peras Student Portal</div>
+   <p class="lg-text">View your grades, attendance, and school notices in one place. Protected by the Data Privacy Act of 2012 (RA 10173). <a href="#" data-act="privacy" style="color:inherit">Read the Privacy Notice</a></p></div>
+   <div class="lg-card"><div class="lg-ava"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></div>
+   <div class="tabs" role="group" aria-label="Choose"><button data-act="auth" data-v="login" aria-pressed="${!reg}">Log in</button><button data-act="auth" data-v="register" aria-pressed="${reg}">Register (Student)</button></div>
+   ${reg?`<form id="regForm"><p class="small muted">Your LRN and birthdate are used to verify you. The adviser must approve your account before you can log in.</p>
+    <div class="row"><div class="field"><label for="r_lrn">LRN</label><input id="r_lrn" inputmode="numeric" required></div><div class="field"><label for="r_bday">Birthdate</label><input id="r_bday" type="date" required></div></div>
+    <div class="field"><label for="r_name">Full name (Last name, First name, M.I.)</label><input id="r_name" required placeholder="Dela Cruz, Juan A."></div>
+    <div class="row"><div class="field"><label for="r_contact">Your contact number</label><input id="r_contact" inputmode="tel" required></div><div class="field"><label for="r_parent">Parent/guardian contact number</label><input id="r_parent" inputmode="tel" required></div></div>
     <div class="field"><label for="r_addr">Address</label><textarea id="r_addr" rows="2" required></textarea></div>
-    <div class="row"><div class="field"><label for="r_photo">Profile picture</label><input id="r_photo" type="file" accept="image/*"></div><div class="field"><label for="r_pw">Gumawa ng password (hindi bababa sa 8)</label><input id="r_pw" type="password" minlength="8" required autocomplete="new-password"></div></div>
-    <label class="small" style="display:flex;gap:.5rem;margin-bottom:.8rem"><input type="checkbox" id="r_consent" required style="margin-top:.25rem"><span>Nabasa ko ang <a href="#" data-act="privacy">Privacy Notice</a> at pumapayag ako (at ang aking magulang o tagapag-alaga) na iproseso ang aking datos para sa layunin ng section.</span></label>
-    <div class="err" role="alert">${esc(ui.err)}</div><button class="btn" style="width:100%">Gumawa ng account</button></form>`
-   :`<form id="loginForm"><div class="field"><label for="l_user">LRN (estudyante) o username (adviser)</label><input id="l_user" required autocomplete="username"></div>
-    <div class="field"><label for="l_pw">Password</label><input id="l_pw" type="password" required autocomplete="current-password"></div>
-    <div class="err" role="alert">${esc(ui.err)}</div><div class="err" role="status" style="color:var(--good)">${esc(ui.msg)}</div><button class="btn" style="width:100%">Mag-log in</button>
-    ${DEMO?`<p class="small muted" style="margin-top:1rem"><span class="demo">DEMO</span> Adviser: <b>adviser</b> / <b>peras2026</b>. Estudyante: <b>100000000001</b> / <b>demo12345</b>. Para subukan ang registration: LRN <b>100000000005</b>, kaarawan <b>2010-12-30</b>. Mga halimbawang datos lang ang laman, at sa browser na ito lang naka-save.</p>`:''}</form>`}
-   </div></div>`;
+    <div class="row"><div class="field"><label for="r_photo">Profile picture</label><input id="r_photo" type="file" accept="image/*"></div><div class="field"><label for="r_pw">Create a password (at least 8 characters)</label><input id="r_pw" type="password" minlength="8" required autocomplete="new-password"></div></div>
+    <label class="small" style="display:flex;gap:.5rem;margin-bottom:.8rem"><input type="checkbox" id="r_consent" required style="margin-top:.25rem"><span>I have read the <a href="#" data-act="privacy">Privacy Notice</a> and I (and my parent or guardian) consent to the processing of my data for the purposes of this section.</span></label>
+    <div class="err" role="alert">${esc(ui.err)}</div><button class="btn">Create account</button></form>`
+   :`<form id="loginForm"><div class="field"><label for="l_user">LRN or username</label><input id="l_user" required autocomplete="username" placeholder="Learner Reference Number"></div>
+    <div class="field"><label for="l_pw">Password</label><input id="l_pw" type="password" required autocomplete="current-password" placeholder="Password"></div>
+    <p class="small muted" style="margin:-.2rem 0 .8rem">Students: use your Learner Reference Number (LRN). Adviser: use "adviser".</p>
+    <div class="err" role="alert">${esc(ui.err)}</div><div class="err" role="status" style="color:#b8f0c4">${esc(ui.msg)}</div><button class="btn">Log in</button>
+    ${DEMO?`<p class="small muted" style="margin-top:1rem"><span class="demo">DEMO</span> Adviser: <b>adviser</b> / <b>peras2026</b>. Student: <b>100000000001</b> / <b>demo12345</b>.</p>`:''}</form>`}
+   </div><div class="lg-orb" aria-hidden="true"></div>
+   <div class="lg-wave" aria-hidden="true"><svg viewBox="0 0 1440 320" preserveAspectRatio="none" style="width:100%;height:100%"><defs><linearGradient id="lgw" x1="0" x2="1"><stop offset="0" stop-color="#d9a521"/><stop offset=".5" stop-color="#4a9a4f"/><stop offset="1" stop-color="#2f6b3a"/></linearGradient></defs><path d="M0,200 C240,110 420,270 700,200 C980,130 1160,50 1440,150 L1440,320 L0,320 Z" fill="url(#lgw)" opacity=".6"/><path d="M0,250 C300,190 520,300 800,240 C1060,185 1240,150 1440,220 L1440,320 L0,320 Z" fill="#cde9c6" opacity=".25"/></svg></div></div>`;
 }
 function privacyModal(){
   return `<div class="modal-bg" data-act="closeModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="pvt" onclick="event.stopPropagation()">
