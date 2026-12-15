@@ -150,6 +150,13 @@ th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mut
 .sf9 .sig{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:2rem;text-align:center;font-size:.9rem}
 .sf9 .sig div{border-top:1px solid #111;padding-top:.2rem}
 @media print{.rail,.noprint{display:none!important}.shell{display:block}body{background:#fff}.main{padding:0;max-width:none}}
+#sf9 .info{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem 1.5rem;margin:.8rem 0}
+#sf9 .info>div{display:flex;gap:.4rem;align-items:baseline;grid-column:span 2;min-width:0}
+#sf9 .info>div:nth-child(1),#sf9 .info>div:nth-child(3){grid-column:span 3}
+#sf9 .info>div:nth-child(2),#sf9 .info>div:nth-child(4){grid-column:span 1}
+#sf9 .info>div>span{flex:1;display:block;min-width:0;border-bottom:1px solid #111;min-height:1.3em;padding:0 .3rem;font-weight:700;word-break:break-word}
+#sf9 .sub td.c{padding-left:1.6rem}
+@media (max-width:640px){#sf9 .info>div{grid-column:span 4!important}}
 </style>
 <script>
 /* ===== CORE: iisang lohika para sa Apps Script (server) at sa demo mode ng browser ===== */
