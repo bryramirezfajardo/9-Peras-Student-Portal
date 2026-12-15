@@ -161,17 +161,73 @@ th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:var(--mut
 var SUBJECTS=['Filipino','English','Mathematics','Science','Araling Panlipunan','Edukasyon sa Pagpapakatao','Technology and Livelihood Education'];
 var MAPEH=['Music and Arts','Physical Education and Health'];
 /* DRAFT na listahan. Papalitan ng opisyal na Disciplinary Code ng paaralan. */
-var OFFENSES=[
- {id:'uniform',name:'Hindi tamang uniporme',level:'Minor',sanc:['Verbal warning','Written warning + pag-abiso sa magulang','Conference sa magulang']},
- {id:'id',name:'Walang ID',level:'Minor',sanc:['Verbal warning','Written warning','Conference sa magulang']},
- {id:'late',name:'Madalas na pagpasok nang huli',level:'Minor',sanc:['Verbal warning','Written warning','Conference sa magulang']},
- {id:'phone',name:'Paggamit ng cellphone sa klase nang walang pahintulot',level:'Minor',sanc:['Verbal warning','Pansamantalang kukunin ang gadget','Conference sa magulang']},
- {id:'litter',name:'Pagtatapon ng basura kung saan-saan',level:'Minor',sanc:['Verbal warning','Community service','Conference sa magulang']},
- {id:'vape',name:'Vaping / paninigarilyo',level:'Major',sanc:['Conference sa magulang + guidance counseling','Suspension','Mas mabigat na aksyon ayon sa Student Handbook']},
- {id:'cheat',name:'Pandaraya sa pagsusulit',level:'Major',sanc:['Zero sa gawain + conference','Conference + counseling','Mas mabigat na aksyon']},
- {id:'vandal',name:'Pagsira o pagsulat sa gamit ng paaralan',level:'Major',sanc:['Pagbabayad/pag-aayos + conference','Suspension','Mas mabigat na aksyon']},
- {id:'bully',name:'Bullying (kumpirmado matapos ang SafeSpace review)',level:'Major',sanc:['Counseling + conference','Suspension','Mas mabigat na aksyon ayon sa Anti-Bullying Act']}
-];
+/* As is mula sa Student Handbook (Minor, Major, Grave/Severe). */
+function mk(p,level,arr){return arr.map(function(n,i){return{id:p+(i+1),name:n,level:level}})}
+var OFFENSES=[].concat(
+mk('m','Minor',[
+'Hindi pagdalo, pagputol o pagkahuli sa klase',
+'Pagtatapon ng basura sa loob ng silid-aralan o koridor',
+'Loitering sa labas ng silid-aralan o ng paaralan habang may klase',
+'Paglalagay ng make-up habang nasa klase',
+'Pag-iingay habang nasa corridors na nagdudulot ng distraksyon sa klase',
+'Pagkakaroon ng ibang kulay ang buhok (blonde, green, atbp.)',
+'Pagsusuot ng hikaw sa tenga (lalaki) / maraming hikaw sa tenga (babae)',
+'Pampublikong pagpapakita ng lambing o Public Display of Affection (PDA)',
+'Hindi paggalang sa pambansang watawat/awit',
+'Pagtanggal o pagbubura ng mga opisyal na anunsyo o posters sa mga bulletin board',
+'Pagkain sa loob ng offices at library',
+'Hindi tamang pagsusuot ng uniporme (Puting Damit ang pwedeng pang palit sa opisyal na uniporme) (Thursday and Friday lamang isinusuot ang PE Uniform)',
+'Hindi responsableng mapaglarong asal',
+'Pagnguya ng bubble gum sa loob ng paaralan habang nasa oras ng klase at pagdikit ng bubble gum sa upuan, pader, atbp.',
+'Pagdura sa kahit saang lugar sa paaralan',
+'Pagpasok sa mga offices at learning centers ng walang pahintulot',
+'Pagtalon sa bakod',
+'Pag-ihi sa hindi nararapat na lugar',
+'Paggamit ng gadgets habang nasa klase',
+'Pananapak, pangungurot, o iba pang magagaang uri ng pisikal na pananakit sa kapwa mag-aaral sa loob ng silid-aralan, sa loob ng paaralan, o sa panahon ng mga aktibidad na inaprubahan ng paaralan, na hindi nagresulta sa pisikal na pinsala sa sinumang sangkot.',
+'Panggugulo o paggawa ng mga biro (pranks) na nakaaabala sa klase, sa loob ng paaralan, o sa mga gawaing inaprubahan ng paaralan, maging ito man ay isinasagawa sa loob o labas ng paaralan.',
+'Pagpunta at pagtambay sa mga lugar sa loob ng paaralan na maaring magdulot ng kapahamakan (itaas ng Open Gym, pag-akyat sa Pyramid, Little Forest at pag-akyat sa mga puno)',
+'Pagtanggi na ipakita ang school ID at pag gamit ng ID na hindi niya pagmamay-ari',
+'Hindi tamang pag-upo/pagtayo na nagdudulot ng kawalan ng respeto sa kapwa mag-aaral at sa guro',
+'Simpleng paninira (vandalism) sa loob ng silid-aralan o sa loob ng paaralan nanagdulot ng pinsalang nagkakahalaga ng hindi hihigit sa ₱500. Ang vandalism ay tumutukoy sa pagmamarka, pagsusulat,pagguhit, o paninira sa ari-arian ng paaralan',
+'Panghihiram ng gamit o salapi nang hindi ibinabalik sa napag-usapang araw',
+'Paggamit ng pondo ng klase nang hindi wasto',
+'Hindi pagbibigay ng liham sa magulang',
+'Pagmumura o paggamit ng malalaswa, bastos, o mapanirang pananalita sa loob ng paaralan, o sa pamamagitan ng mga na plataporma, o habang isinasagawa ang mga gawaing inaprubahan ng paaralan,maging sa loob man o labas ng paaralan.',
+'Pagpapakalat ng pekeng balita o maling impormasyon na maaaring magdulot ng kalituhan, pangamba, o kaguluhan sa loob ng paaralan',
+'Pag-agaw ng mga gamit ng kapwa mag-aaral (hal. laruan, personal na kagamitan, pagkain, at iba pa) sa loob ng silid-aralan,sa loob ng paaralan, o sa panahon ng mga aktibidad na inaprubahan ng paaralan,maging isinasagawa man ang mga ito sa loob o labas ng paaralan',
+'Pakikipag-away sa loob ng silid-aralan, sa loob ng paaralan, o sa panahon ng mga aktibidad na inaprubahan ng paaralan, na hindi nagdulot ng pisikal na pinsala sa sinumang sangkot',
+'Pagdadala, pagtatago, o pag-iingat ng alak, mga nakalalasong sangkap, sigarilyo, elektronikong sigarilyo (e-cigarette o vape), at mga pornograpikong kagamitan sa loob ng silid-aralan, sa loob ng paaralan, o sa panahon ng mga aktibidad na inaprubahan ng paaralan, maging sa loob o labas ng paaralan'
+]),
+mk('j','Major',[
+'Pakikipag-away sa loob ng silid-aralan, sa loob ng paaralan, o sa panahon ng mga aktibidad na inaprubahan ng paaralan, maging sa loob o labas ng paaralan, na hindi nagresulta sa pisikal na pinsala sa sinumang sangkot',
+'Pagnanakaw o pagkuha ng mga pag-aari ng iba nang walang pahintulot sa loob ng silid-aralan, sa loob ng paaralan, o sa panahon ng mga aktibidad na inaprubahan ng paaralan, maging isinasagawa man ang mga ito sa loob o labas ng paaralan',
+'Pananakit o pagdudulot ng magaan na pisikal na pinsala sa kapwa mag-aaral, guro, o kawani ng paaralan, maging sa loob o labas ng paaralan. Itinuturing na magaan na pisikal na pinsala ang anumang pinsalang nangangailangan ng medikal na interbensiyon o gamutan sa loob ng isa (1) hanggang siyam (9) na araw',
+'Pamemeke o pakikialam sa mga rekord o opisyal na dokumento ng paaralan',
+'Paninigarilyo o paggamit ng elektronikong sigarilyo (e-cigarette) o vape sa loob ng paaralan o sa panahon ng mga aktibidad na inaprubahan ng paaralan, maging sa loob o labas ng paaralan',
+'Pangingikil o pananakot upang makakuha o makahiram ng pera',
+'Malubhang paninira ng ari-arian (serious vandalism) sa loob ng silid-aralan o paaralan na nagdulot ng pinsalang nagkakahalaga ng humigit-kumulang Limang Daang Piso (₱500.00). Ang paninira ng ari-arian (vandalism) ay tumutukoy sa pagsulat, pagdudumi, pagguhit, pag-ukit, o anumang sinadyang pagsira sa ari-arian ng paaralan',
+'Pananakot o pagbabanta sa mga kawani ng paaralan o kapwa mag-aaral, maging sa loob o labas ng paaralan. Kabilang dito ang pananakot o pagbabanta na isinasagawa sa pamamagitan ng mga elektronikong paraan o paggamit ng mga plataporma ng social media',
+'Pagsusugal o pagdadala, pag-iingat, o pagkakaroon ng mga kagamitan o materyales na ginagamit sa pagsusugal sa loob ng silid-aralan, sa loob ng paaralan, o sa panahon ng mga aktibidad na inaprubahan ng paaralan, maging sa loob o labas ng paaralan',
+'Paggawa ng nakasasakit o mahalay na kilos o galaw ng katawan laban sa sinumang tao, o paglalantad ng mga pribadong bahagi ng katawan para sa seksuwal na kasiyahan ng gumawa, na may layuning o epektong manghamak, manggipit, magbanta, o manakot sa biktima. Kabilang dito ang pagpapakita ng mga pribadong bahagi ng katawan (flashing), pampublikong masturbasyon, hindi kanais-nais na paghipo sa maseselang bahagi ng katawan (groping), at iba pang katulad na mahalay na gawaing seksuwal na isinagawa sa loob ng silid-aralan, sa loob ng paaralan, o sa panahon ng mga aktibidad na inaprubahan ng paaralan, maging sa loob o labas ng paaralan',
+'Pambu-bully - berbal, pisikal, sosyal, cyber, nakabatay sa kasarian at emosyonal na pang-aabuso',
+'Paulit-ulit na pagsunod, pagmamanman, o paniniktik sa isang tao (stalking)sa loob ng silid-aralan, sa loob ng paaralan, o sa panahon ng mga aktibidad na inaprubahan ng paaralan, maging sa loob o labas ng paaralan'
+]),
+mk('g','Grave',[
+'Pandaraya o hindi tapat na gawain sa panahon ng mga pagsusulit, pagtataya sa klase, o iba pang katulad na akademikong gawain; kabilang dito ang pagpapakopya ng sariling sagot sa ibang mag-aaral sa pagsusulit, takdang-aralin, o iba pang anyo ng pagtataya, para man sa personal na dahilan, kapalit ng bayad, o anumang uri ng pakinabang (hal., "sagot for sale")',
+'Pananakit na nagdudulot ng malubhang pisikal na pinsala sa kapwa mag-aaral o kawani ng paaralan, maging sa loob o labas ng paaralan. Itinuturing na malubhang pisikal na pinsala ang anumang pinsalang nangangailangan ng medikal na paggamot o interbensiyon sa loob ng sampung (10) araw o higit pa',
+'Pagbabanta o pagbibiro tungkol sa pagkakaroon o pagpapasabog ng bomba (bomb threat o bomb joke) sa loob ng silid-aralan, sa loob ng paaralan, o sa panahon ng mga aktibidad na inaprubahan ng paaralan, maging sa loob o labas ng paaralan',
+'Pagsali, pag-oorganisa, at/o panghihikayat ng mga mag-aaral na sumapi sa mga fraternity, sorority, gang sa lansangan (street gangs), o iba pang katulad na organisasyon',
+'Pananakit sa Guro, Awtoridad ng Paaralan',
+'Paggawa ng mahalay na gawain (Acts of lasciviousness), nakasasakit o mahalay na kilos o galaw ng katawan laban sa sinumang tao, at paglalantad ng mga pribadong bahagi ng katawan para sa seksuwal na kasiyahan ng gumawa, na may layuning o epektong manghamak, manggipit, magbanta, o manakot sa biktima. Kabilang dito ang pagpapakita ng mga pribadong bahagi ng katawan (flashing), pampublikong masturbasyon, hindi kanais-nais na paghipo sa maseselang bahagi ng katawan (groping), at iba pang katulad na mahalay na gawaing seksuwal na isinagawa sa loob ng silid-aralan, sa loob ng paaralan, o sa panahon ng mga aktibidad na inaprubahan ng paaralan, maging sa loob o labas ng paaralan',
+'Pagpatay (homicide o murder) na isinagawa sa loob o labas ng paaralan. Hazing o anumang uri ng marahas, mapanganib, o mapang-abusong gawain bilang bahagi ng pagsapi o pananatili sa isang samahan o organisasyon, na isinagawa sa loob o labas ng paaralan',
+'Paggamit, pagkakaroon (possession), pagdadala, o pagbebenta ng mga ipinagbabawal na gamot (prohibited drugs) o mga ipinagbabawal na sangkap sa loob ng paaralan o sa panahon ng mga aktibidad na inaprubahan ng paaralan, na isinasagawa maging sa loob o sa labas ng paaralan',
+'Seksuwal na pagsasamantala, seksuwal na pag-atake, o panggagahasa, maging ito man ay isinagawa sa loob o labas ng paaralan',
+'Pagdadala, pagtatago, o pagkakaroon ng mga nakamamatay na armas, tulad ng mga baril, bala, pampasabog, at mga patalim, matutulis, o mapupurol na sandata, sa loob ng paaralan o sa panahon ng mga aktibidad na inaprubahan ng paaralan, maging sa loob o labas ng paaralan',
+'Pag-inom ng mga inuming nakalalasing sa loob ng paaralan o sa panahon ng mga aktibidad na inaprubahan ng paaralan, maging sa loob o labas ng paaralan, o pagpasok sa paaralan habang nasa ilalim ng impluwensiya ng alak (intoxicated)',
+'Pag-upload o pagbabahagi ng mga naitala o live na video na nakapapahiya, nakahihiya, nakasisira ng dangal, o nangmamaliit sa kapwa mag-aaral o mga kawani ng paaralan',
+'Pag-upload, paglalathala, o pagbabahagi ng sariling naitala o live na video, larawan, o boses, o ng video, larawan, o boses ng kapwa mag-aaral na may nilalamang seksuwal, sa social media o sa sinumang handang magbayad, para sa layunin ng pagkakakitaan o anumang uri ng pinansyal na pakinabang (hal., online sex for sale)'
+]));
 
 function pad2(n){return (n<10?'0':'')+n}
 function isoOf(d){return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())}
@@ -523,9 +579,10 @@ function casesBlock(lrn,staff){
   ${cs.map(c=>{const o=OFFENSES.find(x=>x.id===c.offense)||{name:c.offense,level:''};return `<tr><td>${fmt(c.date)}</td><td>${esc(o.name)} <span class="muted small">(ika-${ord[c.id]} beses)</span>${c.notes?`<br><span class="muted small">${esc(c.notes)}</span>`:''}</td><td><span class="pill ${o.level==='Major'?'bad':'warn'}">${o.level}</span></td><td>${esc(c.action)}</td><td>${stPill(c.status)}</td>${staff?`<td><button class="btn ghost sm" data-act="delcase" data-id="${c.id}">Burahin</button></td>`:''}</tr>`}).join('')||`<tr><td colspan="${staff?6:5}" class="muted">Walang disciplinary case.</td></tr>`}</tbody></table></div></div>`;
 }
 function rulesBlock(){
-  return `<div class="card"><h3>Patakaran ng paaralan</h3><p class="small muted"><span class="demo">DRAFT</span> Placeholder pa ito. Papalitan ng opisyal na Student Handbook / Disciplinary Code kapag naidagdag na.</p>
-  <div class="tablewrap"><table><thead><tr><th>Paglabag</th><th>Antas</th><th>1st offense</th><th>2nd offense</th><th>3rd offense</th></tr></thead><tbody>
-  ${OFFENSES.map(o=>`<tr><td>${o.name}</td><td><span class="pill ${o.level==='Major'?'bad':'warn'}">${o.level}</span></td>${o.sanc.map(s=>`<td>${s}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+  const grp=(lv,t)=>`<div class="card"><h3>${t}</h3><ol class="small" style="padding-left:1.3rem;margin:.6rem 0 0">${OFFENSES.filter(o=>o.level===lv).map(o=>`<li style="margin:.4rem 0">${esc(o.name)}</li>`).join('')}</ol></div>`;
+  return `<div class="card"><h3>PANIMULANG SALITA</h3><p class="small" style="margin:.5rem 0">Upang mapanatili ang kaayusan, kaligtasan, at kapayapaan sa loob ng ating kampus, mahalagang maging malinaw sa bawat isa sa atin ang mga alituntunin ng paaralan na matatagpuan sa ating <b>Student Handbook</b>.</p><p class="small" style="margin:.5rem 0 0">Ang mga patakarang ito ay hinati sa tatlong antas batay sa bigat ng pagkakamali o paglabag: ang <b>Minor Offenses, Major Offenses,</b> at ang mga <b>Grave Offenses.</b></p></div>`
+  +grp('Minor','MINOR OFFENSES')+grp('Major','MAJOR OFFENSES')+grp('Grave','GRAVE/SEVERE OFFENSES')
+  +`<div class="card"><h3>References:</h3><ul class="small" style="padding-left:1.2rem;margin:.5rem 0 0"><li>DepEd Order No. 006 s. 2026</li><li>2000 DECS Manual</li><li>Batas Pambansa 232</li><li>DepEd Order No. 40 s 2012 (DepEd Child Protection Policy)</li><li>DepEd Order No. 55, s. 2013 (Implementing Rules and Regulations of RA 9155 – Anti Bullying Act of 2013)</li><li>DepEd Order No. 45 s. 2008 (Student Uniforms not required in Public Elementary and Secondary Schools)</li><li>DepEd Order No. 46 s. 2008 (Proper School Attire)</li></ul><p class="small" style="margin:.8rem 0 0">Prepared by:<br><b>Diosdado N. Falguisana</b><br><i>Guidance Coordinator III<br>JRLMHS-JHS</i></p></div>`;
 }
 function profileCard(s,editable){
   return `<div class="card" style="display:flex;gap:1rem;flex-wrap:wrap;align-items:center">${avatar(s,'big')}<div style="min-width:0"><h3>${esc(s.name)}</h3><p class="muted small" style="margin:.2rem 0">LRN ${esc(s.lrn)} · Birthday: ${fmt(s.bday)} · Age: ${ageToday(s)}</p>
@@ -601,7 +658,7 @@ function adviserView(){
     ${all.map(({s,r})=>`<tr><td>${esc(s.name)}</td><td><span class="pill ${r.length>=3?'bad':'warn'}">${r.length}</span></td><td>${r.filter(x=>x.status!=='Sarado').length}</td><td>${stPill(r[r.length-1].status)}</td><td><button class="btn ghost sm" data-act="viewStu" data-id="${s.lrn}">Buksan</button></td></tr>`).join('')||'<tr><td colspan="5" class="muted">Walang report.</td></tr>'}</tbody></table></div></div></section>`;
   }
   if(ui.tab==='disc'){
-    b=`<section><h2>Disciplinary cases</h2><form class="card" id="addCase"><h3 style="margin-bottom:.6rem">Magdagdag ng case</h3><div class="row"><div class="field"><label for="c_lrn">Estudyante</label>${sel('c_lrn')}</div><div class="field"><label for="c_off">Paglabag</label><select id="c_off">${OFFENSES.map(o=>`<option value="${o.id}">${o.name} (${o.level})</option>`).join('')}</select></div><div class="field"><label for="c_date">Petsa</label><input id="c_date" type="date" value="${todayISO()}"></div></div>
+    b=`<section><h2>Disciplinary cases</h2><form class="card" id="addCase"><h3 style="margin-bottom:.6rem">Magdagdag ng case</h3><div class="row"><div class="field"><label for="c_lrn">Estudyante</label>${sel('c_lrn')}</div><div class="field"><label for="c_off">Paglabag</label><select id="c_off">${['Minor','Major','Grave'].map(l=>`<optgroup label="${l} Offenses">${OFFENSES.filter(o=>o.level===l).map(o=>`<option value="${o.id}">${o.id.slice(1)}. ${esc(o.name.length>90?o.name.slice(0,90)+'…':o.name)}</option>`).join('')}</optgroup>`).join('')}</select></div><div class="field"><label for="c_date">Petsa</label><input id="c_date" type="date" value="${todayISO()}"></div></div>
     <div class="row"><div class="field"><label for="c_act">Aksyon</label><input id="c_act" placeholder="Hal. Verbal warning" required></div><div class="field"><label for="c_stat">Status</label><select id="c_stat"><option>Open</option><option>Closed</option></select></div></div><div class="field"><label for="c_notes">Tala</label><input id="c_notes"></div><button class="btn">I-save ang case</button></form>
     <div class="card"><div class="tablewrap"><table><thead><tr><th>Petsa</th><th>Estudyante</th><th>Paglabag</th><th>Aksyon</th><th>Status</th></tr></thead><tbody>${S.cases.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(c=>{const o=OFFENSES.find(x=>x.id===c.offense);return `<tr><td>${fmt(c.date)}</td><td>${esc(stu(c.lrn).name)}</td><td>${o?o.name:c.offense}</td><td>${esc(c.action)}</td><td>${stPill(c.status)}</td></tr>`}).join('')||'<tr><td colspan="5" class="muted">Wala pang case.</td></tr>'}</tbody></table></div></div></section>`;
   }
